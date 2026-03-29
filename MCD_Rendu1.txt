@@ -1,0 +1,127 @@
+@startuml
+hide circle
+hide empty members
+
+title Modèle Conceptuel - Harmonies (Rapport 1)
+
+class Partie {
+  mode : Texte (Solo/Multi)
+}
+
+class Joueur {
+  nom : Texte
+  scoreTotal : Entier
+}
+
+class Sac {
+  capaciteInitiale = 120
+}
+
+class PlateauCentral {
+  nbEmplacementsJetons = 5
+  nbEmplacementsCartes = 5
+}
+
+class PlateauPersonnel {
+  face : Texte (A ou B)
+}
+
+class PiocheAnimal {
+}
+
+class PiocheEsprit {
+}
+
+class Case {
+  estLibre : Booleen
+}
+
+class Emplacement {
+  estVide : Booleen
+}
+
+class ReserveCube {
+}
+
+class Jeton {
+  couleur : Texte (Gris, Rouge, Marron, Vert, Bleu, Jaune)
+}
+
+abstract class Carte {
+}
+
+class CarteAnimal {
+  paliersDePoints : Liste[Entier]
+}
+
+class CarteEspritNature {
+}
+
+class ConditionScoring {
+  pointsGagnes : Entier
+}
+
+abstract class Cube {
+}
+
+class CubeAnimal {
+}
+
+class CubeEsprit {
+}
+
+class Motif {
+  description : Texte
+}
+
+' Relations d'appartenance à la partie
+Partie "1" -- "1..4" Joueur : "Fait participer >"
+Partie "1" -- "1" PlateauCentral : "Possède >"
+Partie "1" -- "1" Sac : "Utilise >"
+Partie "1" -- "1" ReserveCube : "Utilise >"
+Partie "1" -- "1" PiocheAnimal : "Utilise >"
+Partie "1" -- "1" PiocheEsprit : "Utilise au départ >"
+
+' Héritage (Spécialisation)
+Carte <|-- CarteAnimal
+Carte <|-- CarteEspritNature
+Cube <|-- CubeAnimal
+Cube <|-- CubeEsprit
+
+' Gestion des jetons et cubes
+Sac "1" -- "0..120" Jeton : "Contient >"
+PlateauCentral "1" -- "3..5" Emplacement : "Possède >"
+Emplacement "1" -- "0..3" Jeton : "Contient >"
+ReserveCube "1" -- "0..79" Cube : "Contient >"
+
+' Les Pioches
+PiocheAnimal "1" -- "0..32" CarteAnimal : "Contient >"
+PlateauCentral "1" -- "0..5" CarteAnimal : "Est approvisionné par >"
+PiocheEsprit "1" -- "0..10" CarteEspritNature : "Mélange et distribue >"
+
+' Le joueur et ses éléments
+Joueur "1" -- "1" PlateauPersonnel : "Possède >"
+Joueur "1" -- "0..4" CarteAnimal : "Possède >"
+Joueur "1" -- "0..2" CarteEspritNature : "Reçoit de la PiocheEsprit au 1er tour >"
+
+' Composition du plateau personnel
+PlateauPersonnel "1" -- "n" Case : "Est composé de >"
+
+' Placement sur les cases
+Case "1" -- "0..3" Jeton : "Empile (selon règles) >"
+Case "1" -- "0..1" Cube : "Accueille >"
+
+' --- LA MÉCANIQUE DES CARTES ET DES MOTIFS ---
+
+' Règle 1 : Toute carte exige un motif pour poser son cube
+Carte "1" -- "1" Motif : "Exige pour la pose du cube >"
+
+' Règle 2 : La carte Esprit évalue des conditions bonus en fin de partie
+CarteEspritNature "1" -- "1..*" ConditionScoring : "Définit les règles de scoring >"
+ConditionScoring "1..*" -- "1" Motif : "Évalue la présence du paysage >"
+
+' Lien initial entre Cartes et Cubes
+CarteAnimal "1" -- "1..5" CubeAnimal : "Contient au départ >"
+CarteEspritNature "1" -- "1" CubeEsprit : "Contient au départ >"
+
+@enduml

@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-Couleur={Bleu, Gris, Marron, Vert, Jaune, Rouge}; //si jamais on souhaite ajouter une couleur, c'est plus facile de la sorte
+enum Couleur{Bleu, Gris, Marron, Vert, Jaune, Rouge}; //si jamais on souhaite ajouter une couleur, c'est plus facile de la sorte
 class Jeton{
 private:
     Couleur couleur;

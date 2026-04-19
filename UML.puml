@@ -1,0 +1,225 @@
+@startuml
+
+' =========================
+' CLASSE JEU
+' =========================
+class Jeu {
+  -partieEnCours : Partie
+  +lancerPartie(mode : string) : void
+  +chargerPartie() : void
+  +sauvegarderPartie() : void
+}
+
+' =========================
+' CLASSE PARTIE
+' =========================
+class Partie {
+  -joueurs : vector<Joueur>
+  -sac : Sac
+  -piocheAnimal : PiocheAnimal
+  -piocheEsprit : PiocheEsprit
+  -plateauCentral : PlateauCentral
+  -tourActuel : int
+  -mode : string
+  +demarrerPartie() : void
+  +jouerTour() : void
+  +verifierFinPartie() : bool
+  +calculerScores() : void
+}
+
+' =========================
+' CLASSE TOUR
+' =========================
+class Tour {
+  -joueurActif : Joueur
+  -numeroTour : int
+  +piocherJetons() : void
+  +choisirCarte() : void
+  +placerJetons() : void
+}
+
+' =========================
+' CLASSE JOUEUR
+' =========================
+class Joueur {
+  -id : int
+  -nom : string
+  -score : int
+  -plateau : PlateauPersonnel
+  -cartesAnimal : vector<CarteAnimal>
+  -carteEsprit : CarteEsprit
+  +jouerTour() : void
+  +ajouterScore(points : int) : void
+}
+
+' =========================
+' PLATEAUX
+' =========================
+abstract class Plateau {
+  -nbCases : int
+}
+
+class PlateauCentral {
+  -emplacements : vector<Emplacement>
+  -cartesVisibles : vector<CarteAnimal>
+}
+
+class PlateauPersonnel {
+  -cases : vector<Case>
+  -face : char
+}
+
+' =========================
+' CASE
+' =========================
+class Case {
+  -id : int
+  -coordX : int
+  -coordY : int
+  -jetons : vector<Jeton>
+  -cube : Cube
+  +ajouterJeton(j : Jeton) : bool
+  +peutEmpiler(j : Jeton) : bool
+  +ajouterCube(c : Cube) : bool
+}
+
+' =========================
+' EMPLACEMENT
+' =========================
+class Emplacement {
+  -jetons : vector<Jeton>
+  -estVide : bool
+  +remplir(jetons : vector<Jeton>) : void
+  +vider() : void
+}
+
+' =========================
+' JETONS
+' =========================
+abstract class Jeton {
+  -couleur : string
+}
+
+class Eau
+class Montagne
+class Bois
+class Champ
+class Batiment
+
+' =========================
+' SAC
+' =========================
+class Sac {
+  -jetons : vector<Jeton>
+  +piocher(n : int) : vector<Jeton>
+  +melanger() : void
+  +estVide() : bool
+}
+
+' =========================
+' CARTES
+' =========================
+abstract class Carte {
+  -id : int
+  -nom : string
+}
+
+class CarteAnimal {
+  -points : int
+  -motif : Motif
+  -cubes : vector<CubeAnimal>
+  -etat : string
+  +verifierMotif(plateau : PlateauPersonnel) : bool
+  +calculerPoints() : int
+}
+
+class CarteEsprit {
+  -regle : string
+  +appliquerEffet(joueur : Joueur) : void
+}
+
+' =========================
+' PIOCHE
+' =========================
+class PiocheAnimal {
+  -cartes : vector<CarteAnimal>
+  +piocher() : CarteAnimal
+  +estVide() : bool
+}
+
+class PiocheEsprit {
+  -cartes : vector<CarteEsprit>
+  +piocher() : CarteEsprit
+}
+
+' =========================
+' CUBES
+' =========================
+abstract class Cube {
+  -id : int
+}
+
+class CubeAnimal
+class CubeEsprit
+
+' =========================
+' MOTIF & SCORE
+' =========================
+class Motif {
+  -type : string
+  -conditions : string
+  +estValide(plateau : PlateauPersonnel) : bool
+}
+
+class ConditionScoring {
+  -description : string
+  +calculerScore(joueur : Joueur) : int
+}
+
+' =========================
+' RELATIONS
+' =========================
+
+Jeu *-- Partie
+Partie *-- Joueur
+Partie *-- Sac
+Partie *-- PiocheAnimal
+Partie *-- PiocheEsprit
+Partie *-- PlateauCentral
+Partie --> Tour
+
+Joueur *-- PlateauPersonnel
+Joueur o-- CarteAnimal
+Joueur o-- CarteEsprit
+
+Plateau <|-- PlateauCentral
+Plateau <|-- PlateauPersonnel
+
+PlateauPersonnel *-- Case
+PlateauCentral *-- Emplacement
+
+Emplacement o-- Jeton
+Case o-- Jeton
+Case o-- Cube
+
+Sac o-- Jeton
+
+Carte <|-- CarteAnimal
+Carte <|-- CarteEsprit
+
+PiocheAnimal o-- CarteAnimal
+PiocheEsprit o-- CarteEsprit
+
+Jeton <|-- Eau
+Jeton <|-- Montagne
+Jeton <|-- Bois
+Jeton <|-- Champ
+Jeton <|-- Batiment
+
+Cube <|-- CubeAnimal
+Cube <|-- CubeEsprit
+
+CarteAnimal --> Motif
+CarteAnimal --> ConditionScoring
+
+@enduml

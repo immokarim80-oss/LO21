@@ -1,0 +1,184 @@
+@startuml Harmonie
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classBackgroundColor #F8F8FF
+skinparam classBorderColor #6060AA
+skinparam classArrowColor #444444
+skinparam noteBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFFF0
+skinparam shadowing false
+
+' ─────────────────────────────────────────
+'  ENUMS
+' ─────────────────────────────────────────
+
+enum TypeSymbole {
+  Eau
+  Montagne
+  Champ
+  Batiment
+  Bois
+  Arbuste
+}
+
+enum TypeCube {
+  Animal
+  Esprit
+}
+
+' ─────────────────────────────────────────
+'  JETON
+' ─────────────────────────────────────────
+
+class Jeton {
+  - m_symbole    : TypeSymbole
+  - m_coordonnee : unsigned int
+  --
+  + Jeton(symbole : TypeSymbole, coordonnee : unsigned int)
+  + ~Jeton()
+  + getSymbole()    : TypeSymbole
+  + getCoordonnee() : unsigned int
+}
+
+note right of Jeton
+  Sous-classes supprimées (jetonEau, etc.)
+  Aucun comportement distinct :
+  le symbole est passé au constructeur.
+end note
+
+' ─────────────────────────────────────────
+'  CUBE
+' ─────────────────────────────────────────
+
+class Cube {
+  - m_type : TypeCube
+  --
+  + Cube(type : TypeCube)
+  + ~Cube()
+  + getType() : TypeCube
+}
+
+note right of Cube
+  Sous-classes supprimées (CubeAnimal, etc.)
+  L'enum TypeCube suffit à distinguer
+  les deux types.
+end note
+
+' ─────────────────────────────────────────
+'  CASE
+' ─────────────────────────────────────────
+
+class Case {
+  - m_coordonnee : unsigned int
+  - m_symboles   : array<TypeSymbole, 3>
+  - m_cube       : shared_ptr<Cube>
+  --
+  + Case(coordonnee, symboles, cube = nullptr)
+  + ~Case()
+  + getCoordonnee() : unsigned int
+  + getSymboles()   : array<TypeSymbole, 3>
+  + getCube()       : shared_ptr<Cube>
+  + hasCube()       : bool
+  + verifieCondition(s : TypeSymbole) : bool
+  + setCube(cube : shared_ptr<Cube>) : void
+}
+
+' ─────────────────────────────────────────
+'  CARTE (abstraite)
+' ─────────────────────────────────────────
+
+abstract class Carte {
+  - m_id             : unsigned int
+  - m_motif          : vector<vector<shared_ptr<Jeton>>>
+  - m_positionMotif  : vector<int>
+  - m_casesCube      : vector<Case>
+  - m_active         : bool
+  --
+  + Carte(id, motif, positionMotif, casesCube)
+  + ~Carte()
+  + getId()            : unsigned int
+  + isActive()         : bool
+  + getPositionMotif() : vector<int>
+  + getCasesCube()     : vector<Case>
+  + modifierEtat()     : bool
+  + valideMotif(cases : vector<Case>) : bool
+  ..méthodes virtuelles pures..
+  + {abstract} appliqueEffet(plateau : Plateau&, joueur : Joueur&) : void
+  + {abstract} calculPoints()   : int
+  + {abstract} getNom()         : string
+  + {abstract} getDescription() : string
+}
+
+note right of Carte
+  typeCarte supprimé : redondant
+  avec le type dynamique (polymorphisme).
+  modifierEtat() remonté ici
+  (était dupliqué dans les sous-classes).
+end note
+
+' ─────────────────────────────────────────
+'  CARTE ANIMAL
+' ─────────────────────────────────────────
+
+class CarteAnimal {
+  - m_nom         : string
+  - m_description : string
+  - m_points      : vector<int>
+  --
+  + CarteAnimal(id, motif, positionMotif, casesCube, nom, description, points)
+  + ~CarteAnimal()
+  + appliqueEffet(plateau : Plateau&, joueur : Joueur&) : void
+  + calculPoints()   : int
+  + getNom()         : string
+  + getDescription() : string
+}
+
+' ─────────────────────────────────────────
+'  CARTE ESPRIT
+' ─────────────────────────────────────────
+
+class CarteEsprit {
+  - m_nom         : string
+  - m_description : string
+  - m_condition   : vector<TypeSymbole>
+  - m_points      : vector<int>
+  --
+  + CarteEsprit(id, motif, positionMotif, casesCube, nom, description, condition, points)
+  + ~CarteEsprit()
+  + verifieCondition(cases : vector<Case>) : bool
+  + appliqueEffet(plateau : Plateau&, joueur : Joueur&) : void
+  + calculPoints()   : int
+  + getNom()         : string
+  + getDescription() : string
+}
+
+note right of CarteEsprit
+  condition : vector<TypeSymbole>
+  (et non vector<Jeton>) — on vérifie
+  des symboles, pas des objets entiers.
+end note
+
+' ─────────────────────────────────────────
+'  RELATIONS
+' ─────────────────────────────────────────
+
+' Héritage
+Carte    <|-- CarteAnimal
+Carte    <|-- CarteEsprit
+
+' Agrégation : Case contient 0..1 Cube et 0..3 Jeton (via symboles)
+Case "0..1" o--> "1" Cube       : contient >
+Case        ..>       TypeSymbole : utilise >
+
+' Carte référence des Cases (composition)
+Carte "1" *--> "0..*" Case      : casesCube >
+
+' Carte référence des Jetons dans le motif
+Carte "1" o--> "0..*" Jeton     : motif >
+
+' Dépendances vers les enums
+Jeton   ..>  TypeSymbole : <<use>>
+Cube    ..>  TypeCube    : <<use>>
+
+@enduml

@@ -1,0 +1,83 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+// Vérifie si un pseudo est déjà utilisé
+bool pseudoExiste(const vector<string>& pseudos, const string& pseudo) {
+    return find(pseudos.begin(), pseudos.end(), pseudo) != pseudos.end();
+}
+
+int main() {
+    int nbJoueurs;
+
+    // Choix du nombre de joueurs
+    do {
+        cout << "Nombre de joueurs (1 a 4) : ";
+        cin >> nbJoueurs;
+    } while (nbJoueurs < 1 || nbJoueurs > 4);
+
+    // Détermination du mode de jeu
+    if (nbJoueurs == 1) {
+        cout << "Mode SOLO active.\n";
+    } else {
+        cout << "Mode MULTIJOUEUR active.\n";
+    }
+
+    // Saisie des pseudos
+    vector<string> pseudos;
+    string pseudo;
+
+    for (int i = 0; i < nbJoueurs; i++) {
+        do {
+            cout << "Pseudo du joueur " << i + 1 << " : ";
+            cin >> pseudo;
+
+            if (pseudoExiste(pseudos, pseudo)) {
+                cout << "Pseudo deja utilise, choisis-en un autre.\n";
+            }
+
+        } while (pseudoExiste(pseudos, pseudo));
+
+        pseudos.push_back(pseudo);
+    }
+
+    // Activation des cartes Esprit de la Nature
+    char choixCartes;
+    bool cartesActives;
+
+    do {
+        cout << "Activer les cartes 'Esprit de la Nature' ? (o/n) : ";
+        cin >> choixCartes;
+    } while (choixCartes != 'o' && choixCartes != 'n');
+
+    cartesActives = (choixCartes == 'o');
+
+    // Choix de la face du plateau
+    char face;
+    do {
+        cout << "Choisir la face du plateau (A/B) : ";
+        cin >> face;
+        face = toupper(face);
+    } while (face != 'A' && face != 'B');
+
+    // Récapitulatif
+    cout << "\n===== CONFIGURATION =====\n";
+    cout << "Nombre de joueurs : " << nbJoueurs << endl;
+
+    cout << "Joueurs :\n";
+    for (int i = 0; i < pseudos.size(); i++) {
+        cout << "- " << pseudos[i] << endl;
+    }
+
+    cout << "Cartes Esprit de la Nature : "
+         << (cartesActives ? "Activees" : "Desactivees") << endl;
+
+    cout << "Face du plateau : " << face << endl;
+
+    cout << "=========================\n";
+
+    return 0;
+}

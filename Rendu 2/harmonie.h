@@ -67,18 +67,18 @@ private:
     //les cartes esprit nature : non
 
     static PlateauCentrale* instance;
-    //constructeur sans argument dans le TD
-    PlateauCentrale(const Emplacement& ea, const Emplacement& eb, const Emplacement& ec, const Emplacement& ed, const Emplacement& ee, const Emplacement& ef ): e1(ea),e2(eb),e3(ec),e4(ed),e5(ee){}
-    ~PlateauCentrale(); // gère le cycle de vie de Emplacement.
-    PlateauCentrale(const PlateauCentrale& pc)=delete;
-    PlateauCentrale& operator=(const PlateauCentrale& pc)=delete;
+    //constructeur sans argument car le PlateauCentral est vide au début de partie
+    PlateauCentral();
+    ~PlateauCentral(); // gère le cycle de vie de Emplacement.
+    PlateauCentral(const PlateauCentrale& pc)=delete;
+    PlateauCentral& operator=(const PlateauCentrale& pc)=delete;
 public:
 
     static PlateauCentrale& getInstance();
     static void libereInstance();
     void ajouterCarte();
     void retirerCarte();
-    void défausser(); // pour le mode solo, supprimer des jetons d'emplacement
+    void défausser(); // pour le mode solo, supprimer des jetons d'emplacement non choisies
 };
 
 std::ostream& operator<<(std::ostream& f, const PlateauCentrale& pc); //pour afficher LES emplacementS de 3 jetons.
@@ -118,49 +118,3 @@ public:
     const string& getDesc() const { return description; }
 };
 }
-/*//PLATEAU DU TD4
-class Plateau{
-private:
-    const Carte** cartes=nullptr;
-    size_t nb=0;
-    size_t nbMax=0;
-public:
-    Plateau()=default;
-    ~Plateau(){delete[] cartes;}
-    Plateau(const Plateau& p);
-    Plateau& operator=(const Plateau& p);
-
-    size_t getNbCartes() const {return nb;}
-
-    void ajouter(const Carte& c);
-    void retirer(const Carte& c);
-    void print(std::ostream& f = std::cout) const;
-};
-std::ostream& operator<<(std::ostream& f, const Plateau& p);
-}
-*/
-
-/*class Partie{};
-class Jeu{};
-class Sac{};
-class CarteAnimal{
-private:
-    string nomCarte;
-    Habitat* motif;
-    vector<int> valeur
-public:
-    };
-class CarteEspritNature{};
-class Cube {};
-class Plateau{};//pas besoin de faire un héritage car il n'y a pas d'attributs en commun
-class PlateauCentrale{};
-class PlateauPersonnel{};
-class Joueur{};
-class Pioche{};
-class PiocheEspritNature{};
-class PiocheAnimal{};
-class Emplacement{};
-class Case{};
-class Habitat{};
-class Paysage{};
-class Scoring{};

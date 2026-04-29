@@ -51,7 +51,7 @@ public:
 
 std::ostream& operator<<(std::ostream& f, const Emplacement& e); //pour afficher UN emplacement de 3 jetons.
 
-class PlateauCentrale{ //singleton, composition avec emplacement.
+class PlateauCentrale{ //singleton, agrégation avec emplacement.
 private:
     const Emplacement* e1=nullptr; //on utilise des pointeurs sur l'emplacement car sa valeur peut changer.
     const Emplacement* e2=nullptr;

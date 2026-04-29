@@ -1,16 +1,16 @@
 #include <iostream>
+#include <algorithm>
 #include <vector>
 #include <string>
-#include <algorithm>
-
 using namespace std;
 
-// Vérifie si un pseudo est déjà utilisé
 bool pseudoExiste(const vector<string>& pseudos, const string& pseudo) {
     return find(pseudos.begin(), pseudos.end(), pseudo) != pseudos.end();
 }
 
-int main() {
+int main()
+{
+    //ETAPE 1 de la boucle
     int nbJoueurs;
 
     // Choix du nombre de joueurs
@@ -18,13 +18,6 @@ int main() {
         cout << "Nombre de joueurs (1 a 4) : ";
         cin >> nbJoueurs;
     } while (nbJoueurs < 1 || nbJoueurs > 4);
-
-    // Détermination du mode de jeu
-    if (nbJoueurs == 1) {
-        cout << "Mode SOLO active.\n";
-    } else {
-        cout << "Mode MULTIJOUEUR active.\n";
-    }
 
     // Saisie des pseudos
     vector<string> pseudos;
@@ -36,7 +29,7 @@ int main() {
             cin >> pseudo;
 
             if (pseudoExiste(pseudos, pseudo)) {
-                cout << "Pseudo deja utilise, choisis-en un autre.\n";
+                cout << "Ce pseudo existe deja, prends en un autre. \n";
             }
 
         } while (pseudoExiste(pseudos, pseudo));
@@ -62,22 +55,32 @@ int main() {
         cin >> face;
         face = toupper(face);
     } while (face != 'A' && face != 'B');
-
     // Récapitulatif
     cout << "\n===== CONFIGURATION =====\n";
-    cout << "Nombre de joueurs : " << nbJoueurs << endl;
+    cout << "Nombre de joueurs : " << nbJoueurs << "\n";
 
     cout << "Joueurs :\n";
     for (int i = 0; i < pseudos.size(); i++) {
-        cout << "- " << pseudos[i] << endl;
+        cout << "- " << pseudos[i] << "\n";
     }
 
     cout << "Cartes Esprit de la Nature : "
-         << (cartesActives ? "Activees" : "Desactivees") << endl;
+         << (cartesActives ? "Activees" : "Desactivees") << "\n";
 
-    cout << "Face du plateau : " << face << endl;
+    cout << "Face du plateau : " << face << "\n";
 
     cout << "=========================\n";
+    //CREATION DES INSTANCES AU PREALABLE
+
+    //piocher et afficher 5 emplacements ou 3 emplacements (mode solo) de jetons
+    //piocher et afficher 5 cartes Animal ou 3 cartes Animal (mode solo)
+    //piocher et afficher 2 cartes Esprit Nature
+
+    //le joueur doit choisir une carte Esprit Nature du PlateauCentral -> choisirCarteEsprit()
+    //le joueur doit piocher 3 jetons (1 emplacement) du plateau -> fonction piocherEmplacement(), Défausser(), pour mode solo
+    //le joueur doit placer ses 3 jetons. -> placerJetons().
+    //le joueur peut choisir une carte Animal -> choisirCarteAnimal().
+    //le joueur peut placer des cubes -> placerCube()
 
     return 0;
 }

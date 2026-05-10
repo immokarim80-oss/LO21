@@ -1,0 +1,30 @@
+#ifndef HARMONIES_SAC_HPP
+#define HARMONIES_SAC_HPP
+
+#include <vector>
+#include "Jeton.h"
+
+namespace Harmonies {
+
+class Sac {
+private:
+    std::vector<Jeton> jetons; // Composition (Sac "1" *-- "0..120" Jeton - modified to composition for ownership)
+
+public:
+    Sac() = default;
+    ~Sac() = default;
+
+    // Delete copy (Sac(const Sac&) = delete)
+    Sac(const Sac&) = delete;
+    Sac& operator=(const Sac&) = delete;
+
+    std::vector<Jeton> piocher(int n);
+    void melanger();
+    bool estVide() const { return jetons.empty(); }
+    int getNbJetonsRestants() const { return static_cast<int>(jetons.size()); }
+    void ajouterJetons(const std::vector<Jeton>& j);
+};
+
+} // namespace Harmonies
+
+#endif // HARMONIES_SAC_HPP

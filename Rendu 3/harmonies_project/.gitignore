@@ -1,6 +1,7 @@
 # Ignorer les dossiers de compilation
 /bin/
 /build/
+/tests/
 
 # Ignorer les fichiers objets et exécutables
 *.o

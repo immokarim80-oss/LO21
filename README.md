@@ -1,93 +1,10 @@
 # LO21
 
+| Dates                              | Tâches                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **04/05 au 10/05**                 | Chacun s’occupe d’implémenter les méthodes des classes<br>**Données** :<br>\- Instancier les objets et initialiser leurs attributs : Créer l'énumération des couleurs de jetons, initialiser les 120 jetons avec les bonnes répartitions de couleurs. (3h)<br>\- Coder la classe Sac : Gérer le stockage dynamique et implémenter une méthode pour mélanger et tirer aléatoirement les jetons. (4h)<br>**Cartes et Pioches** :<br>\- Instancier les différentes cartes Animal et Esprit de la Nature. (2h)<br>\- Créer les gestionnaires PiocheAnimal et PiocheEsprit pour gérer le mélange et la distribution au début de la partie (4h)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **11/05 au 17/05**                 | **Plateau Central** :<br>\- Gérer les 5 emplacements de jetons : Méthode pour piocher 3 jetons dans le Sac et les placer sur un emplacement vide. (2h)<br>\- *Écrire les méthodes pour défausser / piocher des jetons (2h)*<br>\- *Gérer les 5 emplacements de cartes : Méthode pour piocher / retirer des cartes Animal depuis la PiocheAnimal lorsqu'un joueur en prend une. (3h)*<br>**Moteur de Jeu et Plateau Personnel** :<br>\- Trouver un moyen de modéliser les cases voisines (utile pour le comptage de points) : Implémenter une grille hexagonale en C++ dans la classe PlateauPersonnel. (5h)<br>\- Trouver comment représenter qu'un jeton est placé sur une certaine case et représenter les empilements : Coder la classe Case avec une structure de type Pile limitée à 3 éléments. (4h)<br>\- Bloquer les actions impossibles (règles d'empilement) : Coder les méthodes de validation de la classe Case (ex: interdire de placer un jeton sous un autre, vérifier les couleurs pour faire un Arbre ou une Montagne, interdire si un cube est déjà présent). (5h)<br>\- *Gérer la présence des cubes sur les cases avec les Jetons (2h)* |
+| **18/05 au 24/05**                 | **Comptage des Points** :<br>\- Coder la fonction qui compte les points des Arbres. (3h)<br>\- Coder la fonction qui compte les points des Montagnes (nécessite de parcourir les jetons adjacents). (4h)<br>\- Coder la fonction qui compte les points des Champs (nécessite de parcourir les jetons adjacents). (4h)<br>\- Coder la fonction qui compte les points des Bâtiments (nécessite de vérifier 3 couleurs différentes autour). (4h)<br>\- Coder la fonction qui compte les points de l’Eau en face A (algorithme de parcours du plus court chemin). (difficile) (6h)<br>\- Coder la fonction qui compte les points de l’Eau en face B (algorithme de détection d'îles). (6h)<br>\- Coder l'évaluation dynamique pour ajouter le scoring additionnel des cartes Esprit de la Nature. (8h)<br>**Cartes et Pioches** :<br>\- Finir de modéliser la classe ConditionScoring pour lier les exigences géométriques aux récompenses (complexe pourrait être reportée après la fin du développement du plateau personnel). (7h)<br>\- Coder le comptage des points gagnés grâce aux cubes Animal posés. (3h)                                              |
+| **25/05 au 31/05** *Rapport 3*     | **Contrôleur** :<br>\- Faire le programme qui récupère le nombre de joueurs, leurs pseudos et vérifie qu’ils sont différents, l’activation des Esprits et la face du plateau. (4h)<br>\- Faire l’algorithme de fin de partie (détecter si le sac est vide ou s'il reste ≤ 2 cases vides sur un plateau) pour lancer le comptage. (3h)<br>Faire l'algorithme qui gère la boucle du tour de jeu (actions obligatoires et optionnelles de l’étape 3 et 4 de la partie 1). (10h)<br>**Test complet** du jeu donc mode console complet (1h)<br>**Tout le monde** : Rapport et donner l’avancement du projet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **8/06 au 13/06** *Livrable final* | **Tout le monde ( découpage au moment venu ):**<br>Sérialisation / Désérialisation de la partie<br>Interface Graphique avec QT<br>Préparation de la présentation finale (video de demo), rapport                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.utc.fr/lo21-projet3/lo21.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://gitlab.utc.fr/lo21-projet3/lo21/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

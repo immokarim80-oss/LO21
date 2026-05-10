@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Jeu (Normal)",
+      "binaryDir": "${sourceDir}/build/default",
+      "cacheVariables": {
+        "BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "test-mode",
+      "displayName": "Mode Test",
+      "binaryDir": "${sourceDir}/build/test",
+      "cacheVariables": {
+        "BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "build-game",
+      "configurePreset": "default",
+      "targets": [
+        "Harmonies"
+      ]
+    },
+    {
+      "name": "build-tests",
+      "configurePreset": "test-mode",
+      "targets": [
+        "HarmoniesTests"
+      ]
+    }
+  ]
+}

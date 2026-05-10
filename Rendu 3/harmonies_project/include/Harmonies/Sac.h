@@ -8,7 +8,7 @@ namespace Harmonies {
 
 class Sac {
 private:
-    std::vector<Jeton> jetons; // Composition (Sac "1" *-- "0..120" Jeton - modified to composition for ownership)
+    std::vector<Jeton> jetons;
 
 public:
     Sac() = default;
@@ -17,12 +17,15 @@ public:
     // Delete copy (Sac(const Sac&) = delete)
     Sac(const Sac&) = delete;
     Sac& operator=(const Sac&) = delete;
+    bool operator==(const Sac& autre) const { return jetons == autre.jetons; } // Compare les vector de jetons donc l'égalité des contenus
 
     std::vector<Jeton> piocher(int n);
     void melanger();
     bool estVide() const { return jetons.empty(); }
     int getNbJetonsRestants() const { return static_cast<int>(jetons.size()); }
     void ajouterJetons(const std::vector<Jeton>& j);
+
+    friend std::ostream& operator<<(std::ostream& os, const Sac& sac);
 };
 
 } // namespace Harmonies

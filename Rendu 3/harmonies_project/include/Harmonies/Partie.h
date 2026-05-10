@@ -32,7 +32,8 @@ public:
     void tourSuivant();
     bool verifierFinPartie() const;
     void calculerScores() const;
-    
+
+    Sac& getSac(){ return sac; }
     const std::vector<Joueur>& getJoueurs() const { return joueurs; }
     const PlateauCentral& getPlateauCentral() const { return plateauCentral; }
 };

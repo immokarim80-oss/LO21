@@ -1,3 +1,5 @@
+#ifndef HARMONIES_HARMONIESEXCEPTION_HHE
+#define HARMONIES_HARMONIESEXCEPTION_HHE
 
 #include <cstring>
 
@@ -12,3 +14,5 @@ public:
     HarmoniesException operator=(const HarmoniesException& h)=delete;
     HarmoniesException(const HarmoniesException& h)=delete;
 };
+
+#endif

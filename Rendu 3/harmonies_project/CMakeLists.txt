@@ -39,6 +39,7 @@ set(HEADERS
     include/Harmonies/PlateauCentral.h
     include/Harmonies/PlateauPersonnel.h
     include/Harmonies/Sac.h
+    include/Harmonies/HarmoniesException.h
 )
 
 # 1. EXECUTABLE PRINCIPAL

@@ -1,4 +1,5 @@
 #include "Harmonies/Emplacement.h"
+#include "Harmonies/HarmoniesException.h"
 
 namespace Harmonies {
 

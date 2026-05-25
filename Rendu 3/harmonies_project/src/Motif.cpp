@@ -4,8 +4,9 @@
 namespace Harmonies {
 
 // Motif
-void Motif::ajouterElement(int dx, int dy, const std::vector<CouleurJeton>& empilement) {
+Motif& Motif::ajouterElement(int dx, int dy, const std::vector<std::vector<CouleurJeton>>& empilement) {
     elements.emplace_back(dx, dy, empilement);
+    return *this;
 }
 
 bool Motif::estPresent(const PlateauPersonnel& p, int xOrigine, int yOrigine) const {

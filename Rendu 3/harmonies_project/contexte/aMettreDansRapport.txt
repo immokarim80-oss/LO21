@@ -1,0 +1,11 @@
+Nous avons étudié la possibilité d'implémenter le Design Pattern Flyweight, à l'instar de ce qui a été proposé dans le TD de SET, afin d'optimiser le stockage des cartes en mémoire en ne conservant qu'un catalogue unique dans la classe Jeu.
+
+Cependant, contrairement au jeu SET où les cartes sont strictement immuables, les cartes d'Harmonies possèdent un état dynamique fort durant la partie (les cubes retirés ou posés). Appliquer un Flyweight pur aurait nécessité l'introduction d'une classe wrapper (CarteEnJeu) ou de mécanismes de réinitialisation manuelle complexes, augmentant le couplage et le risque de fuites de mémoire pour l'équipe.
+
+Nous avons donc opté pour une approche 100% RAII par valeur : la Partie clone les cartes nécessaires. Vu la légèreté des structures sur les machines modernes, ce choix garantit une sécurité mémoire absolue, une réinitialisation automatique en fin de partie, et une clarté de code maximale pour l'ensemble des développeurs du groupe.
+
+AUSSI PARLER DU FAIT QUE SI ON VOULAIT LE FAIRE SANS DES CLASSES WRAPPER ALORS IL FAUDRAIT FAIRE UN NETTOYAGE EN FIN DE PARTIE QUI PEUT ETRE SOURCE DE BUGS
+
+
+prompt 
+Est ce qu'il faudrait changer la modélisation pour que les cartes soient crées et stockées dans la classe Jeu, qu'elles aient un attribut entier nbCubeMax puis creer une classe carteEnJeu qui pointera vers une carte allouée dans le jeu, aura un attribut nbCubePose et qui sera gérée par les pioches et utilisée par les joueurs les plateaux etc (apres a voir si ces cartes en jeu seront allouées dans le tas par les pioches ou alors passées partout par recopie ? 

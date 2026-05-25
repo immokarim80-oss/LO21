@@ -5,6 +5,7 @@
 #include <vector>
 #include "PlateauPersonnel.h"
 #include "Carte.h"
+#include <memory>
 
 namespace Harmonies {
 
@@ -15,8 +16,8 @@ private:
     std::string nom;
     int scoreTotal;
     PlateauPersonnel plateau;
-    std::vector<CarteAnimal*> cartesAnimal;
-    CarteEsprit* carteEsprit;
+    std::vector<std::unique_ptr<CarteAnimal>> cartesAnimal;
+    std::unique_ptr<CarteEsprit> carteEsprit;
 
 public:
     explicit Joueur(const std::string& n);
@@ -27,8 +28,8 @@ public:
     void ajouterScore(int points) { scoreTotal += points; }
     
     const PlateauPersonnel& getPlateau() const { return plateau; }
-    const std::vector<CarteAnimal*>& getCartesAnimal() const { return cartesAnimal; }
-    const CarteEsprit* getCarteEsprit() const { return carteEsprit; }
+    const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimal() const { return cartesAnimal; }
+    const CarteEsprit* getCarteEsprit() const { return carteEsprit.get(); }
     
     void jouerTour(PlateauCentral& plateauC);
 };

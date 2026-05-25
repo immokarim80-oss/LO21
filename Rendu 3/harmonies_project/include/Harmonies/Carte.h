@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 #include "Motif.h"
 #include "Cube.h"
 
@@ -18,10 +19,12 @@ class Carte {
 protected:
     int id;
     std::string nom;
+    std::vector<int> paliersDePoints;
     Motif motifExige;
 
 public:
-    Carte(int idCard, const std::string& n) : id(idCard), nom(n), motifExige(n) {}
+    Carte(int idCard, const std::string& n, const std::vector<int>& paliers, const Motif& mExige) 
+        : id(idCard), nom(n), paliersDePoints(paliers), motifExige(mExige) {}
     virtual ~Carte() = default;
 
     Carte(const Carte&) = delete;
@@ -37,12 +40,11 @@ public:
 // ==========================================
 class CarteAnimal : public Carte {
 private:
-    std::vector<int> paliersDePoints;
     std::vector<Cube> cubes;
 
 public:
-    CarteAnimal(int idCard, const std::string& n, const std::vector<int>& paliers)
-        : Carte(idCard, n), paliersDePoints(paliers) {}
+    CarteAnimal(int idCard, const std::string& n, const std::vector<int>& paliers, const Motif& mExige)
+        : Carte(idCard, n, paliers, mExige) {}
     
     ~CarteAnimal() override = default;
 
@@ -55,17 +57,18 @@ public:
 // ==========================================
 class CarteEsprit : public Carte {
 private:
-    std::vector<ConditionScoring> conditions;
+    std::vector<Motif> motifs;
     Cube cube;
 
 public:
-    CarteEsprit(int idCard, const std::string& n) 
-        : Carte(idCard, n), cube(TypeCube::ESPRIT) {}
+    CarteEsprit(int idCard, const std::string& n, const std::vector<int>& paliers, const Motif& mExige, const std::vector<Motif>& mExtras = {}) 
+        : Carte(idCard, n, paliers, mExige), motifs(mExtras), cube(TypeCube::ESPRIT) {}
     
     ~CarteEsprit() override = default;
 
     int calculerPoints(const PlateauPersonnel& p) const override;
-    const std::vector<ConditionScoring>& getConditions() const { return conditions; }
+    CarteEsprit& ajouterMotif(const Motif& m) { motifs.push_back(m); return *this; }
+    const std::vector<Motif>& getMotifs() const { return motifs; }
     const Cube& getCube() const { return cube; }
 };
 

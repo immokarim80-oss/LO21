@@ -3,9 +3,9 @@
 namespace Harmonies {
 
 // Pioche
-Carte* Pioche::piocher() {
+std::unique_ptr<Carte> Pioche::piocher() {
     if (cartes.empty()) return nullptr;
-    Carte* c = cartes.back();
+    std::unique_ptr<Carte> c = std::move(cartes.back());
     cartes.pop_back();
     return c;
 }
@@ -17,13 +17,114 @@ void Pioche::melanger() {
 }
 
 // PiocheAnimal
-CarteAnimal* PiocheAnimal::piocher() {
-    return static_cast<CarteAnimal*>(Pioche::piocher());
+PiocheAnimal::PiocheAnimal() {
+    using enum CouleurJeton;
+
+    // Vraies cartes
+    Motif motifPerroquet("Perroquet");
+    motifPerroquet.ajouterElement(0, 0, {{MARRON}, {VERT}})
+                  .ajouterElement(-1, 0, {{BLEU}})
+                  .ajouterElement(-1, -1, {{BLEU}});
+    cartes.push_back(std::make_unique<CarteAnimal>(1, "Perroquet", std::vector<int>{4, 9, 14}, motifPerroquet));
+
+    Motif motifCoyote("Coyote");
+    motifCoyote.ajouterElement(0, 0, {{GRIS}})
+                  .ajouterElement(-1, 0, {{JAUNE}})
+                  .ajouterElement(1, 0, {{GRIS}});
+    cartes.push_back(std::make_unique<CarteAnimal>(2, "Coyote", std::vector<int>{4, 9, 16}, motifCoyote));
+
+    Motif motifCorbeau("Corbeau");
+    motifCorbeau.ajouterElement(0, 0, {{JAUNE}})
+                  .ajouterElement(-1, -1, {{ROUGE, GRIS, MARRON}, {ROUGE}})
+                  .ajouterElement(1, 0, {{ROUGE, GRIS, MARRON}, {ROUGE}});
+    cartes.push_back(std::make_unique<CarteAnimal>(3, "Corbeau", std::vector<int>{4, 9}, motifCorbeau));
+
+    Motif motifCanard("Canard");
+    motifCanard.ajouterElement(0, 0, {{BLEU}})
+                  .ajouterElement(-1, 0, {{ROUGE, GRIS, MARRON}, {ROUGE}});
+    cartes.push_back(std::make_unique<CarteAnimal>(4, "Canard", std::vector<int>{2, 4, 8, 13}, motifCanard));
+
+    Motif motifEcureuil("Ecureuil");
+    motifEcureuil.ajouterElement(0, 0, {{ROUGE, GRIS, MARRON}, {ROUGE}})
+                  .ajouterElement(-1, 0, {{MARRON}, {MARRON}, {VERT}});
+    cartes.push_back(std::make_unique<CarteAnimal>(5, "Ecureuil", std::vector<int>{4, 9, 15}, motifEcureuil));
+
+    // Création de cartes Animal de test avec des motifs imaginés
+    Motif motifOurs("Ours");
+    motifOurs.ajouterElement(0, 0, {{BLEU}})
+             .ajouterElement(1, 0, {{GRIS}})
+             .ajouterElement(0, 1, {{GRIS}});
+    cartes.push_back(std::make_unique<CarteAnimal>(10, "Ours", std::vector<int>{3, 7, 12}, motifOurs));
+
+    Motif motifAigle("Aigle");
+    motifAigle.ajouterElement(0, 0, {{GRIS}, {GRIS}})
+              .ajouterElement(1, 0, {{GRIS}});
+    cartes.push_back(std::make_unique<CarteAnimal>(11, "Aigle", std::vector<int>{5, 10}, motifAigle));
+
+    Motif motifLoup("Loup");
+    motifLoup.ajouterElement(0, 0, {{VERT}})
+             .ajouterElement(1, 0, {{VERT}})
+             .ajouterElement(0, 1, {{JAUNE}});
+    cartes.push_back(std::make_unique<CarteAnimal>(12, "Loup", std::vector<int>{4, 8, 14}, motifLoup));
+
+    Motif motifRenard("Renard");
+    motifRenard.ajouterElement(0, 0, {{MARRON}})
+               .ajouterElement(1, 0, {{JAUNE}});
+    cartes.push_back(std::make_unique<CarteAnimal>(13, "Renard", std::vector<int>{2, 5, 9}, motifRenard));
+    
+    melanger();
+}
+
+std::unique_ptr<CarteAnimal> PiocheAnimal::piocherAnimal() {
+    return std::unique_ptr<CarteAnimal>(static_cast<CarteAnimal*>(Pioche::piocher().release()));
 }
 
 // PiocheEsprit
-CarteEsprit* PiocheEsprit::piocher() {
-    return static_cast<CarteEsprit*>(Pioche::piocher());
+PiocheEsprit::PiocheEsprit() {
+    using enum CouleurJeton;
+
+    // Vraies cartes
+    Motif motifSavane("Savane");
+    motifSavane.ajouterElement(0, 0, {{JAUNE}})
+               .ajouterElement(1, 0, {{JAUNE}})
+               .ajouterElement(-1, 0, {{MARRON}, {VERT}});
+
+    auto espritSavane = std::make_unique<CarteEsprit>(101, "Esprit de la Savane", std::vector<int>{2, 2, 10}, motifSavane);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritSavane->ajouterMotif(Motif("SavaneAdd1").ajouterElement(0, 0, {{JAUNE}}))
+
+                 .ajouterMotif(Motif("SavaneAdd2").ajouterElement(0, 0, {{JAUNE}})
+                                                  .ajouterElement(1, 0, {{JAUNE}}))
+
+                 .ajouterMotif(Motif("SavaneAdd2").ajouterElement(0, 0, {{JAUNE}})
+                                                  .ajouterElement(1, 0, {{JAUNE}})
+                                                  .ajouterElement(0, -1, {{JAUNE}}));
+    cartes.push_back(std::move(espritSavane));
+
+    // Création de cartes Esprit de test avec des motifs imaginés
+    Motif motifForet("Forêt");
+    motifForet.ajouterElement(0, 0, {{VERT}})
+              .ajouterElement(1, 0, {{MARRON}, {VERT}})
+              .ajouterElement(0, 1, {{MARRON}});
+    cartes.push_back(std::make_unique<CarteEsprit>(102, "Esprit de la Forêt", std::vector<int>{4, 8}, motifForet));
+
+    Motif motifMontagne("Montagne");
+    motifMontagne.ajouterElement(0, 0, {{GRIS}, {GRIS}})
+                 .ajouterElement(-1, 0, {{GRIS}})
+                 .ajouterElement(1, 0, {{GRIS}});
+    cartes.push_back(std::make_unique<CarteEsprit>(103, "Esprit de la Montagne", std::vector<int>{6, 12}, motifMontagne));
+
+    Motif motifRiviere("Rivière");
+    motifRiviere.ajouterElement(0, 0, {{BLEU}})
+                .ajouterElement(1, 0, {{BLEU}})
+                .ajouterElement(2, 0, {{BLEU}});
+    cartes.push_back(std::make_unique<CarteEsprit>(104, "Esprit de la Rivière", std::vector<int>{3, 7, 11}, motifRiviere));
+    
+    melanger();
+}
+
+std::unique_ptr<CarteEsprit> PiocheEsprit::piocherEsprit() {
+    return std::unique_ptr<CarteEsprit>(static_cast<CarteEsprit*>(Pioche::piocher().release()));
 }
 
 } // namespace Harmonies

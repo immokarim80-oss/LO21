@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <random>
+#include <memory>
 #include "Carte.h"
 
 namespace Harmonies {
@@ -13,13 +14,13 @@ namespace Harmonies {
 // ==========================================
 class Pioche {
 protected:
-    std::vector<Carte*> cartes;
+    std::vector<std::unique_ptr<Carte>> cartes;
 
 public:
     Pioche() = default;
     virtual ~Pioche() = default;
 
-    virtual Carte* piocher();
+    virtual std::unique_ptr<Carte> piocher();
     bool estVide() const { return cartes.empty(); }
     int getNbCartes() const { return static_cast<int>(cartes.size()); }
     void melanger();
@@ -30,10 +31,10 @@ public:
 // ==========================================
 class PiocheAnimal : public Pioche {
 public:
-    PiocheAnimal() = default;
+    PiocheAnimal();
     ~PiocheAnimal() override = default;
     
-    CarteAnimal* piocher() override;
+    std::unique_ptr<CarteAnimal> piocherAnimal();
 };
 
 // ==========================================
@@ -41,10 +42,10 @@ public:
 // ==========================================
 class PiocheEsprit : public Pioche {
 public:
-    PiocheEsprit() = default;
+    PiocheEsprit();
     ~PiocheEsprit() override = default;
     
-    CarteEsprit* piocher() override;
+    std::unique_ptr<CarteEsprit> piocherEsprit();
 };
 
 } // namespace Harmonies

@@ -6,13 +6,13 @@ PlateauCentral::PlateauCentral(size_t nbJoueurs) {
     // TODO: Initialize emplacements based on nbJoueurs
 }
 
-void PlateauCentral::ajouterCarte(CarteAnimal* c) {
-    cartesVisibles.push_back(c);
+void PlateauCentral::ajouterCarte(std::unique_ptr<CarteAnimal> c) {
+    cartesVisibles.push_back(std::move(c));
 }
 
-CarteAnimal* PlateauCentral::retirerCarte(int index) {
+std::unique_ptr<CarteAnimal> PlateauCentral::retirerCarte(int index) {
     if (index < 0 || index >= static_cast<int>(cartesVisibles.size())) return nullptr;
-    CarteAnimal* c = cartesVisibles[index];
+    std::unique_ptr<CarteAnimal> c = std::move(cartesVisibles[index]);
     cartesVisibles.erase(cartesVisibles.begin() + index);
     return c;
 }

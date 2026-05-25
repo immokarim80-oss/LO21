@@ -4,6 +4,17 @@
 
 namespace Harmonies {
 
+Sac::Sac() {
+    ajouterJetons(std::vector<Jeton> (23, Jeton (CouleurJeton::BLEU)));
+    ajouterJetons(std::vector<Jeton> (23, Jeton (CouleurJeton::GRIS)));
+    ajouterJetons(std::vector<Jeton> (21, Jeton (CouleurJeton::MARRON)));
+    ajouterJetons(std::vector<Jeton> (19, Jeton (CouleurJeton::VERT)));
+    ajouterJetons(std::vector<Jeton> (19, Jeton (CouleurJeton::JAUNE)));
+    ajouterJetons(std::vector<Jeton> (15, Jeton (CouleurJeton::ROUGE)));
+
+    melanger();
+}
+
 std::vector<Jeton> Sac::piocher(int n) {
     std::vector<Jeton> pioche;
     for (int i = 0; i < n && !jetons.empty(); ++i) {

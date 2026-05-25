@@ -19,4 +19,16 @@ std::ostream& operator<<(std::ostream& os, const Jeton& j) {
     return os << j.getCouleur();
 }
 
+char couleurToChar(CouleurJeton c) {
+    switch (c) {
+        case CouleurJeton::GRIS:   return 'G';
+        case CouleurJeton::ROUGE:  return 'R';
+        case CouleurJeton::MARRON: return 'M';
+        case CouleurJeton::VERT:   return 'V';
+        case CouleurJeton::BLEU:   return 'B';
+        case CouleurJeton::JAUNE:  return 'J';
+        default:                   return '?';
+    }
+}
+
 } // namespace Harmonies

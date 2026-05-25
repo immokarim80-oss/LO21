@@ -75,6 +75,7 @@ PiocheAnimal::PiocheAnimal() {
     melanger();
 }
 
+// Récupère une carte générique, détache son pointeur brut (.release()) et la convertit de manière sécurisée en CarteAnimal.
 std::unique_ptr<CarteAnimal> PiocheAnimal::piocherAnimal() {
     return std::unique_ptr<CarteAnimal>(static_cast<CarteAnimal*>(Pioche::piocher().release()));
 }
@@ -123,8 +124,20 @@ PiocheEsprit::PiocheEsprit() {
     melanger();
 }
 
+// Récupère une carte générique, détache son pointeur brut (.release()) et la convertit de manière sécurisée en CarteEsprit.
 std::unique_ptr<CarteEsprit> PiocheEsprit::piocherEsprit() {
     return std::unique_ptr<CarteEsprit>(static_cast<CarteEsprit*>(Pioche::piocher().release()));
+}
+
+std::ostream& operator<<(std::ostream& os, const Pioche& pioche){
+    os << "\n----- Pioche -----";
+    if (pioche.cartes.empty()) {
+        os << "\nVIDE";
+        return os;
+    }
+    for (size_t i = 0; i < pioche.cartes.size(); ++i) os << "\n" << *(pioche.cartes[i]);
+    os << "\n------------------\n";
+    return os;
 }
 
 } // namespace Harmonies

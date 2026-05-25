@@ -9,6 +9,13 @@ bool Carte::verifierMotif(const PlateauPersonnel& plateau) const {
     return false;
 }
 
+std::ostream& operator<<(std::ostream& os, const Carte& c) {
+    os << "=== CARTE : " << c.getNom() << " (ID: " << c.getId() << ") ===\n";
+    os << "Motif exigé :\n";
+    os << c.getMotif();
+    return os;
+}
+
 // CarteAnimal
 int CarteAnimal::calculerPoints(const PlateauPersonnel& p) const {
     // TODO: Implementation logic

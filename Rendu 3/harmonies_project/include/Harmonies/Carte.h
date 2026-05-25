@@ -30,10 +30,14 @@ public:
     Carte(const Carte&) = delete;
     Carte& operator=(const Carte&) = delete;
 
+    const int& getId() const { return id; }
+    const std::string& getNom() const { return nom; }
     const Motif& getMotif() const { return motifExige; }
     bool verifierMotif(const PlateauPersonnel& plateau) const;
     virtual int calculerPoints(const PlateauPersonnel& p) const = 0;
 };
+
+std::ostream& operator<<(std::ostream& os, const Carte& c);
 
 // ==========================================
 // CARTE ANIMAL

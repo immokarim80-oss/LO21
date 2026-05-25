@@ -5,6 +5,7 @@
 #include <vector>
 #include <cstddef>
 #include "Enums.h"
+#include "Case.h"
 
 namespace Harmonies {
 
@@ -43,9 +44,11 @@ public:
     Motif& operator=(const Motif&) = default;
 
     Motif& ajouterElement(int dx, int dy, const std::vector<std::vector<CouleurJeton>>& empilement);
-    bool estPresent(const PlateauPersonnel& p, int xOrigine, int yOrigine) const;
+    bool estPresent(const PlateauPersonnel& p, const Coordonnee& origine) const;
     const std::vector<ElementMotif>& getElements() const { return elements; }
 };
+
+std::ostream& operator<<(std::ostream& os, const Motif& m);
 
 } // namespace Harmonies
 

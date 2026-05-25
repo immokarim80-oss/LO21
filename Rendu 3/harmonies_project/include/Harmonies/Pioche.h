@@ -24,6 +24,8 @@ public:
     bool estVide() const { return cartes.empty(); }
     int getNbCartes() const { return static_cast<int>(cartes.size()); }
     void melanger();
+
+    friend std::ostream& operator<<(std::ostream& os, const Pioche& pioche);
 };
 
 // ==========================================

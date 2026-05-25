@@ -20,8 +20,7 @@ private:
     std::unique_ptr<CarteEsprit> carteEsprit;
 
 public:
-    explicit Joueur(const std::string& n);
-    ~Joueur() = default;
+    explicit Joueur(const std::string& n, char face = 'A');
 
     const std::string& getNom() const { return nom; }
     int getScore() const { return scoreTotal; }
@@ -33,6 +32,8 @@ public:
     
     void jouerTour(PlateauCentral& plateauC);
 };
+
+std::ostream& operator<<(std::ostream& os, const Joueur& j);
 
 } // namespace Harmonies
 

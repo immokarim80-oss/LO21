@@ -7,18 +7,32 @@
 
 namespace Harmonies {
 
+struct Coordonnee {
+    int x;
+    int y;
+
+    bool operator<(const Coordonnee& other) const {
+        if (x != other.x) return x < other.x;
+        return y < other.y;
+    }
+
+    bool operator==(const Coordonnee& other) const {
+        return x == other.x && y == other.y;
+    }
+};
+
 class Cube;
 
 class Case {
 private:
-    int coordX;
-    int coordY;
+    Coordonnee coord;
     std::vector<Jeton> jetons;
-    Cube* cube; // Raw pointer as it's non-owning aggregation (Case "1" o-- "0..1" Cube)
+    Cube* cube;
 
 public:
-    Case(int x, int y) : coordX(x), coordY(y), cube(nullptr) {}
+    explicit Case(const Coordonnee& c) : coord(c), cube(nullptr) {}
     
+    const Coordonnee& getCoordonnee() const { return coord; }
     bool ajouterJeton(const Jeton& j);
     bool peutEmpiler(const Jeton& j) const;
     bool ajouterCube(Cube* c);

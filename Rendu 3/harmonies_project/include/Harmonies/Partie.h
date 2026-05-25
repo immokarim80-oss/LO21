@@ -29,6 +29,7 @@ public:
     Partie& operator=(const Partie&) = delete;
 
     void demarrerPartie();
+    void remplirEmplacements();
     void tourSuivant();
     bool verifierFinPartie() const;
     void calculerScores() const;
@@ -36,7 +37,11 @@ public:
     Sac& getSac(){ return sac; }
     const std::vector<Joueur>& getJoueurs() const { return joueurs; }
     const PlateauCentral& getPlateauCentral() const { return plateauCentral; }
+    const PiocheAnimal& getPiocheAnimal() const { return piocheAnimal; }
+    const PiocheEsprit& getPiocheEsprit() const { return piocheEsprit; }
 };
+
+std::ostream& operator<<(std::ostream& os, const Partie& p);
 
 } // namespace Harmonies
 

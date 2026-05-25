@@ -11,7 +11,7 @@ private:
     std::vector<Jeton> jetons;
 
 public:
-    Sac() = default;
+    Sac();
     ~Sac() = default;
 
     // Delete copy (Sac(const Sac&) = delete)

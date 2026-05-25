@@ -6,19 +6,27 @@ Partie::Partie()
     : indexJoueurActif(0), 
       plateauCentral(2) // Default nbJoueurs = 2
 {
-    // Ajout des Jetons dans le Sac
-    sac.ajouterJetons(std::vector<Jeton> (23, Jeton (CouleurJeton::BLEU)));
-    sac.ajouterJetons(std::vector<Jeton> (23, Jeton (CouleurJeton::GRIS)));
-    sac.ajouterJetons(std::vector<Jeton> (21, Jeton (CouleurJeton::MARRON)));
-    sac.ajouterJetons(std::vector<Jeton> (19, Jeton (CouleurJeton::VERT)));
-    sac.ajouterJetons(std::vector<Jeton> (19, Jeton (CouleurJeton::JAUNE)));
-    sac.ajouterJetons(std::vector<Jeton> (15, Jeton (CouleurJeton::ROUGE)));
-
-    sac.melanger();
+    // Ajout avec emplace_back pour les vecteurs permet de ne pas recopier totalement la mémoire du tableau a un autre endroit quand on ajoute un nouveau joueur
+    // TO DO CHANGER
+    // Création de joueurs fictifs pour les tests
+    joueurs.emplace_back("Joueur1", 'A');
+    joueurs.emplace_back("Joueur2", 'A');
 }
 
 void Partie::demarrerPartie() {
-    // TODO: Implementation
+    remplirEmplacements();
+    // TODO: Autres initialisations (cartes visibles, etc.)
+}
+
+void Partie::remplirEmplacements() {
+    for (auto& emp : plateauCentral.getEmplacementsModifiables()) {
+        if (emp.estVide()) {
+            std::vector<Jeton> jetonsPioches = sac.piocher(3);
+            for (const auto& j : jetonsPioches) {
+                emp.ajouterJeton(j);
+            }
+        }
+    }
 }
 
 void Partie::tourSuivant() {
@@ -32,6 +40,16 @@ bool Partie::verifierFinPartie() const {
 
 void Partie::calculerScores() const {
     // TODO: Implementation
+}
+
+std::ostream& operator<<(std::ostream& os, const Partie& p) {
+    os << "================ PARTIE ================\n";
+    os << p.getPlateauCentral() << "\n";
+    for (const auto& j : p.getJoueurs()) {
+        os << j << "\n";
+    }
+    os << "========================================\n";
+    return os;
 }
 
 } // namespace Harmonies

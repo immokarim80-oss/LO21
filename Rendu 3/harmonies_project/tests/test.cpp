@@ -1,0 +1,115 @@
+#include <iostream>
+#include "Harmonies/Partie.h"
+#include "Harmonies/PlateauPersonnel.h"
+#include "Harmonies/Jeton.h"
+#include "Harmonies/Enums.h"
+#include "Harmonies/HarmoniesException.h"
+using namespace Harmonies;
+
+int main() {
+
+    // void testClasseParClasse();
+
+    std::cout << "[TEST] Simulation de plusieurs parties" << std::endl;
+    for(int i = 0; i < 3; ++i) {
+        std::cout << "\n--- Lancement Partie " << i+1 << " ---" << std::endl;
+        Partie p;
+        p.demarrerPartie();
+        
+        std::cout << p << std::endl;
+        std::cout << "Etat du sac : \n" << p.getSac() << "\n";
+        std::cout << "Etat de la piocheAnimal : \n" << p.getPiocheAnimal() << "\n";
+        std::cout << "Etat de la piocheEsprit : \n" << p.getPiocheEsprit() << "\n";
+    }
+    std::cout << "\n[TEST] Fin des tests." << std::endl;
+
+    return 0;
+}
+
+
+void testClasseParClasse() {
+    std::cout << "=== TEST PLATEAU PERSONNEL ===" << std::endl;
+
+    std::cout << "\n--- Face A (Initiale) ---" << std::endl;
+    PlateauPersonnel plateauA('A');
+    std::cout << plateauA << std::endl;
+
+    std::cout << "\n--- Face B (Initiale) ---" << std::endl;
+    PlateauPersonnel plateauB('B');
+    std::cout << plateauB << std::endl;
+
+    std::cout << "\n--- Face A avec quelques jetons ---" << std::endl;
+    try {
+        if(plateauA.contientCase({0, 0})) plateauA.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::ROUGE));
+        if(plateauA.contientCase({-1, 1})) plateauA.getCase({-1, 1}).ajouterJeton(Jeton(CouleurJeton::VERT));
+        if(plateauA.contientCase({1, -1})) plateauA.getCase({1, -1}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+
+        if(plateauA.contientCase({-1, 0})) {
+            plateauA.getCase({-1, 0}).ajouterJeton(Jeton(CouleurJeton::MARRON));
+            plateauA.getCase({-1, 0}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+        }
+    } catch(const HarmoniesException& e) {
+        std::cerr << "Erreur sur A: " << e.getInfo() << std::endl;
+    }
+    std::cout << plateauA << std::endl;
+
+    std::cout << "\n--- Face B avec quelques jetons ---" << std::endl;
+    try {
+        if(plateauB.contientCase({0, 0})) plateauB.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::ROUGE));
+        if(plateauB.contientCase({-2, 1})) plateauB.getCase({-2, 1}).ajouterJeton(Jeton(CouleurJeton::VERT));
+    } catch(const HarmoniesException& e) {
+        std::cerr << "Erreur sur B: " << e.getInfo() << std::endl;
+    }
+    std::cout << plateauB << std::endl;
+
+    std::cout << "\n[TEST] Verification de l'aleatoire de la classe PiocheEsprit" << std::endl;
+    for(int i=0;i<5;i++){
+        PiocheEsprit piocheEsprit;
+        std::unique_ptr<CarteEsprit> cartePiochee;
+        cartePiochee = piocheEsprit.piocherEsprit();
+        while(cartePiochee != nullptr){
+            std::cout << cartePiochee->getId() << " ";
+            cartePiochee = piocheEsprit.piocherEsprit();
+        }
+        std::cout << "\n\n";
+    }
+
+    std::cout << "[TEST] Verification de l'aleatoire de la classe PiocheAnimal" << std::endl;
+    for(int i=0;i<5;i++){
+        PiocheAnimal piocheAnimal;
+        std::unique_ptr<CarteAnimal> cartePiochee;
+        cartePiochee = piocheAnimal.piocherAnimal();
+        while(cartePiochee != nullptr){
+            std::cout << cartePiochee->getId() << " ";
+            cartePiochee = piocheAnimal.piocherAnimal();
+        }
+        std::cout << "\n\n";
+    }
+
+    std::cout << "[TEST] Verification de l'aléatoire de la classe Sac" << std::endl;
+    for(int i=0;i<5;i++){
+        Harmonies::Sac sac;
+        std::cout << sac << "\n" << std::endl;
+    }
+
+    std::cout << "[TEST] Affichage des cartes et de leurs Motif de la Pioche Animal" << std::endl;
+
+    PiocheAnimal piocheAnimal;
+    std::unique_ptr<CarteAnimal> cartePiocheeAnimal;
+    cartePiocheeAnimal = piocheAnimal.piocherAnimal();
+    while(cartePiocheeAnimal != nullptr){
+        std::cout << *cartePiocheeAnimal << "\n";
+        cartePiocheeAnimal = piocheAnimal.piocherAnimal();
+    }
+    std::cout << "\n\n";
+
+    std::cout << "[TEST] Affichage des cartes et de leurs Motif de la Pioche Esprit" << std::endl;
+    PiocheEsprit piocheEsprit;
+    std::unique_ptr<CarteEsprit> cartePiocheeEsprit;
+    cartePiocheeEsprit = piocheEsprit.piocherEsprit();
+    while(cartePiocheeEsprit != nullptr){
+        std::cout << *cartePiocheeEsprit << " ";
+        cartePiocheeEsprit = piocheEsprit.piocherEsprit();
+    }
+    std::cout << "\n\n";
+}

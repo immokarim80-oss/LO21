@@ -14,9 +14,12 @@ public:
     Emplacement() = default;
     
     void ajouterJeton(const Jeton& j);
+    std::vector<Jeton> vider();
     bool estVide() const { return jetons.empty(); }
     const std::vector<Jeton>& getJetons() const { return jetons; }
 };
+
+std::ostream& operator<<(std::ostream& os, const Emplacement& emp);
 
 } // namespace Harmonies
 

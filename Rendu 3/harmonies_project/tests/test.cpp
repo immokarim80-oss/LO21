@@ -1,9 +1,12 @@
 #include <iostream>
+#include <cassert>
 #include "Harmonies/Partie.h"
 #include "Harmonies/PlateauPersonnel.h"
 #include "Harmonies/Jeton.h"
 #include "Harmonies/Enums.h"
 #include "Harmonies/HarmoniesException.h"
+#include "Harmonies/PlateauCentral.h"
+#include "Harmonies/Sac.h"
 using namespace Harmonies;
 
 int main() {
@@ -22,6 +25,7 @@ int main() {
         std::cout << "Etat de la piocheEsprit : \n" << p.getPiocheEsprit() << "\n";
     }
     std::cout << "\n[TEST] Fin des tests." << std::endl;
+    testerRemplissageEmplacements();
 
     return 0;
 }
@@ -112,4 +116,42 @@ void testClasseParClasse() {
         cartePiocheeEsprit = piocheEsprit.piocherEsprit();
     }
     std::cout << "\n\n";
+}
+
+void testerRemplissageEmplacements() {
+    std::cout << "--- TEST : Remplissage des Emplacements ---" << std::endl;
+
+    Harmonies::Partie partie;
+    const auto& pc = partie.getPlateauCentral();
+    Harmonies::Sac& sac = partie.getSac();
+
+    // 1. Au départ, le sac est plein (120 jetons selon Sac.cpp)
+    int nbJetonsInitiaux = sac.getNbJetonsRestants();
+    std::cout << "Jetons dans le sac au debut : " << nbJetonsInitiaux << std::endl;
+    assert(nbJetonsInitiaux == 120); // 23+23+21+19+19+15
+
+    // 2. Avant de démarrer, les emplacements doivent être vides
+    for (const auto& emp : pc.getEmplacements()) {
+        assert(emp.estVide() == true);
+    }
+    std::cout << "Verification : Tous les emplacements sont vides avant lancement. OK." << std::endl;
+
+    // 3. On appelle la méthode à tester
+    partie.demarrerPartie(); // appelle remplirEmplacements() internement
+
+    // 4. Vérifications post-remplissage
+    std::cout << "Jetons dans le sac apres remplissage : " << sac.getNbJetonsRestants() << std::endl;
+
+    // On a 5 emplacements, chacun doit avoir pris 3 jetons = 15 jetons piochés
+    assert(sac.getNbJetonsRestants() == (nbJetonsInitiaux - 15));
+    std::cout << "Verification : 15 jetons ont bien ete retires du sac. OK." << std::endl;
+
+    for (size_t i = 0; i < pc.getEmplacements().size(); ++i) {
+        const auto& emp = pc.getEmplacements()[i];
+        assert(emp.estVide() == false);
+        assert(emp.getJetons().size() == 3);
+        std::cout << "Emplacement " << i << " contient bien 3 jetons. OK." << std::endl;
+    }
+
+    std::cout << "==> TOUS LES TESTS SONT PASSES AVEC SUCCES ! <==\n" << std::endl;
 }

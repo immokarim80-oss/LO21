@@ -19,6 +19,14 @@ struct Coordonnee {
     bool operator==(const Coordonnee& other) const {
         return x == other.x && y == other.y;
     }
+
+    // 
+    struct ResultatValidation {
+      bool        valide;
+      std::string raison;
+
+      static ResultatValidation ok()                       { return {true,  ""}; }
+      static ResultatValidation ko(const std::string& msg) { return {false, msg}; }
 };
 
 class Cube;
@@ -28,6 +36,13 @@ private:
     Coordonnee coord;
     std::vector<Jeton> jetons;
     Cube* cube;
+
+    //
+    ResultatValidation validerEmpilementArbre()    const;
+    ResultatValidation validerEmpilementMontagne() const;
+    ResultatValidation validerEmpilementBatiment() const;
+    ResultatValidation validerBaseArbre()          const;
+
 
 public:
     explicit Case(const Coordonnee& c) : coord(c), cube(nullptr) {}
@@ -40,6 +55,13 @@ public:
     CouleurJeton getCouleurSommet() const;
     const std::vector<Jeton>& getJetons() const { return jetons; }
     const Cube* getOccupant() const { return cube; }
+    //
+    size_t                    hauteur()       const { return jetons.size(); }
+    bool                      estVide()       const { return jetons.empty(); }
+    ResultatValidation validerPlacement(CouleurJeton couleurAPoser) const;
+    ResultatValidation validerPoseCubeAnimal()  
+
+
 };
 
 } // namespace Harmonies

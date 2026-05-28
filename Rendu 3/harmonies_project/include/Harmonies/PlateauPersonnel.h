@@ -22,6 +22,9 @@ public:
     const Case& getCase(const Coordonnee& c) const;
     Case& getCase(const Coordonnee& c);
     bool contientCase(const Coordonnee& c) const;
+    //
+    int calculerPointsBatiments() const {}
+    int PlateauPersonnel::calculerPointsRiviere() const {}
 
     friend std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau);
 };

@@ -268,7 +268,7 @@ PiocheEsprit::PiocheEsprit() {
 
     auto espritTortue = std::make_unique<CarteEsprit>(103, "Esprit Tortue", std::vector<int>{2}, motifTortue);
     // Ajout des motifs additionnels en haut a droite de la carte
-    espritTortue->ajouterMotif(Motif("TortueAdd1").ajouterElement(0, 0, {{BLEU}});
+    espritTortue->ajouterMotif(Motif("TortueAdd1").ajouterElement(0, 0, {{BLEU}}));
     cartes.push_back(std::move(espritTortue));
 
     Motif motifPapillon("Papillon");
@@ -279,7 +279,7 @@ PiocheEsprit::PiocheEsprit() {
 
     auto espritPapillon = std::make_unique<CarteEsprit>(104, "Esprit Papillon", std::vector<int>{5}, motifPapillon);
     // Ajout des motifs additionnels en haut a droite de la carte
-    espritPapillon->ajouterMotif(Motif("PapillonAdd1").ajouterElement(0, 0, {{JAUNE}});
+    espritPapillon->ajouterMotif(Motif("PapillonAdd1").ajouterElement(0, 0, {{JAUNE}}));
     cartes.push_back(std::move(espritPapillon));
 
     

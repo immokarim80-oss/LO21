@@ -77,9 +77,18 @@ PiocheAnimal::PiocheAnimal() {
 
 // Récupère une carte générique, détache son pointeur brut (.release()) et la convertit de manière sécurisée en CarteAnimal.
 std::unique_ptr<CarteAnimal> PiocheAnimal::piocherAnimal() {
-    return std::unique_ptr<CarteAnimal>(static_cast<CarteAnimal*>(Pioche::piocher().release()));
+    if (cartes.empty()) return nullptr;
+    
+    // Récupère le pointeur de la dernière carte et le convertit de manière sécurisée en CarteAnimal
+    // (.release() détache le pointeur brut du unique_ptr d'origine sans détruire l'objet)
+    std::unique_ptr<CarteAnimal> carteAnimee(static_cast<CarteAnimal*>(cartes.back().release()));
+    
+    // Supprime la case devenue vide (nullptr) à la fin du vecteur pour réduire sa taille
+    cartes.pop_back();
+    
+    // Renvoie la carte piochée
+    return carteAnimee;
 }
-
 // PiocheEsprit
 PiocheEsprit::PiocheEsprit() {
     using enum CouleurJeton;

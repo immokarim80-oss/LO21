@@ -49,28 +49,49 @@ PiocheAnimal::PiocheAnimal() {
                   .ajouterElement(-1, 0, {{MARRON}, {MARRON}, {VERT}});
     cartes.push_back(std::make_unique<CarteAnimal>(5, "Ecureuil", std::vector<int>{4, 9, 15}, motifEcureuil));
 
-    // Création de cartes Animal de test avec des motifs imaginés
-    Motif motifOurs("Ours");
-    motifOurs.ajouterElement(0, 0, {{BLEU}})
-             .ajouterElement(1, 0, {{GRIS}})
-             .ajouterElement(0, 1, {{GRIS}});
-    cartes.push_back(std::make_unique<CarteAnimal>(10, "Ours", std::vector<int>{3, 7, 12}, motifOurs));
+    Motif motifPaon("Paon");
+    motifPaon.ajouterElement(0, 0, {{ROUGE, GRIS, MARRON}, {ROUGE}})
+            .ajouterElement(-1, -1, {BLEU})
+            .ajouterElement(1, 0, {BLEU});
+    cartes.push_back(std::make_unique<CarteAnimal>(6, "Paon", std::vector<int>{5, 10, 17}, motifPaon));
 
     Motif motifAigle("Aigle");
-    motifAigle.ajouterElement(0, 0, {{GRIS}, {GRIS}})
-              .ajouterElement(1, 0, {{GRIS}});
-    cartes.push_back(std::make_unique<CarteAnimal>(11, "Aigle", std::vector<int>{5, 10}, motifAigle));
+    motifAigle.ajouterElement(0, 0, {{GRIS}, {GRIS}, {GRIS}})
+            .ajouterElement(-1, 0, {JAUNE});
+    cartes.push_back(std::make_unique<CarteAnimal>(7, "Aigle", std::vector<int>{5, 11}, motifAigle));
 
-    Motif motifLoup("Loup");
-    motifLoup.ajouterElement(0, 0, {{VERT}})
-             .ajouterElement(1, 0, {{VERT}})
-             .ajouterElement(0, 1, {{JAUNE}});
-    cartes.push_back(std::make_unique<CarteAnimal>(12, "Loup", std::vector<int>{4, 8, 14}, motifLoup));
 
-    Motif motifRenard("Renard");
-    motifRenard.ajouterElement(0, 0, {{MARRON}})
-               .ajouterElement(1, 0, {{JAUNE}});
-    cartes.push_back(std::make_unique<CarteAnimal>(13, "Renard", std::vector<int>{2, 5, 9}, motifRenard));
+    Motif motifRatonLaveur("Raton Laveur");
+    motifRatonLaveur.ajouterElement(0, 0, {JAUNE})
+                    .ajouterElement(-1, -1, {BLEU})
+                    .ajouterElement(0, -1, {BLEU})
+                    .ajouterElement(1, 0, {BLEU});
+    cartes.push_back(std::make_unique<CarteAnimal>(8, "Raton Laveur", std::vector<int>{6, 12}, motifRatonLaveur));
+
+
+    Motif motifCoccinelle("Coccinelle");
+    motifCoccinelle.ajouterElement(0, 0, {VERT})
+        .ajouterElement(1, 0, {JAUNE});
+    cartes.push_back(std::make_unique<CarteAnimal>(9, "Coccinelle", std::vector<int>{2, 5, 8, 12, 17}, motifCoccinelle));
+
+    Motif motifLezard("Lezard");
+    motifLezard.ajouterElement(0, 0, {JAUNE})
+                .ajouterElement(-1, 0, {JAUNE})
+                .ajouterElement(1, 0, {{ROUGE, GRIS, MARRON},{ROUGE}});
+    cartes.push_back(std::make_unique<CarteAnimal>(10, "Lezard", std::vector<int>{5, 10, 16}, motifLezard));
+    
+    Motif motifHerisson("Herisson");
+    motifHerisson.ajouterElement(0, 0, {{ROUGE, GRIS, MARRON},{ROUGE}})
+                .ajouterElement(-1, 0, {{MARRON},{VERT}})
+                .ajouterElement(-1, -1, {{MARRON},{VERT}});
+    cartes.push_back(std::make_unique<CarteAnimal>(11, "Herisson", std::vector<int>{5, 12}, motifHerisson));
+    
+    Motif motifLoupArctique("Loup Arctique");
+    motifLoupArctique.ajouterElement(0, 0, {JAUNE})
+                .ajouterElement(-1, -1, {{MARRON},{VERT}})
+                .ajouterElement(1, 0, {{MARRON},{VERT}});
+    cartes.push_back(std::make_unique<CarteAnimal>(12, "Loup Arctique", std::vector<int>{5, 10, 17}, motifLoupArctique));
+
     
     melanger();
 }

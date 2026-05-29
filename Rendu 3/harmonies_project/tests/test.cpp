@@ -155,3 +155,29 @@ void testClasseParClasse() {
     }
     std::cout << "\n\n";
 }
+
+void testerDefausseFinDeTour() {
+    std::cout << "=== TEST : DEFAUSSER LES JETONS RESTANTS ===\n";
+
+    Harmonies::Partie partie;
+    partie.demarrerPartie(); // Remplit les 5 emplacements (15 jetons au total)
+    std::cout<<partie.getPlateauCentral()<<"\n";
+
+    // On vérifie que le plateau n'est pas vide au début
+    auto& pc = const_cast<Harmonies::PlateauCentral&>(partie.getPlateauCentral());
+    assert(!pc.getEmplacements()[0].estVide());
+
+    // Simulation de fin de tour : on vide/défausse le plateau central
+    std::vector<Harmonies::Jeton> defausse = pc.viderEmplacements();
+
+    // Vérifications
+    std::cout << "Nombre de jetons recuperes dans la defausse : " << defausse.size() << std::endl;
+    assert(defausse.size() == 15); // On doit avoir récupéré les 15 jetons
+    std::cout<<partie.getPlateauCentral()<<"\n";
+
+    for (const auto& emp : pc.getEmplacements()) {
+        assert(emp.estVide()); // Tous les emplacements doivent être clean
+    }
+
+    std::cout << "=> VERIFICATION REUSSIE : Le plateau est vide et la defausse est creee !\n\n";
+}

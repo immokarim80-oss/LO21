@@ -250,12 +250,19 @@ PiocheEsprit::PiocheEsprit() {
                                                   .ajouterElement(0, -1, {{JAUNE}}));
     cartes.push_back(std::move(espritSavane));
 
+    Motif motifLibellule("Libellule");
+    motifLibellule.ajouterElement(0, 0, {{BLEU}})
+               .ajouterElement(1, 0, {{MARRON}, {VERT}})
+               .ajouterElement(-1, 0, {{MARRON}, {VERT}});
+
+    auto espritLibellule = std::make_unique<CarteEsprit>(102, "Esprit Libellule", std::vector<int>{7}, motifLibellule);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritLibellule->ajouterMotif(Motif("LibelluleAdd1").ajouterElement(0, 0, {{BLEU}})
+                                      .ajouterElement(1, 0, {{BLEU}}));
+    cartes.push_back(std::move(espritLibellule));
+
+
     // Création de cartes Esprit de test avec des motifs imaginés
-    Motif motifForet("Forêt");
-    motifForet.ajouterElement(0, 0, {{VERT}})
-              .ajouterElement(1, 0, {{MARRON}, {VERT}})
-              .ajouterElement(0, 1, {{MARRON}});
-    cartes.push_back(std::make_unique<CarteEsprit>(102, "Esprit de la Forêt", std::vector<int>{4, 8}, motifForet));
 
     Motif motifMontagne("Montagne");
     motifMontagne.ajouterElement(0, 0, {{GRIS}, {GRIS}})

@@ -26,7 +26,7 @@ void Jeu::libererInstance() {
     }
 }
 
-void Jeu::lancerPartie(const std::string& mode) {
+void Jeu::lancerPartie() {
     if (partieEnCours != nullptr) {
         delete partieEnCours;
     }

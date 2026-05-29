@@ -2,10 +2,13 @@
 
 #include "Harmonies/HarmoniesException.h"
 #include <string>
+#include <queue>
+#include <set>
+#include <vector>
 
 namespace Harmonies {
 
-PlateauPersonnel::PlateauPersonnel(char face) : nbCasesMax(19), nbCasesVides(19) {
+PlateauPersonnel::PlateauPersonnel(char face) : nbCasesMax(19), nbCasesVides(19), facePlateau(face) {
 
     std::vector<Coordonnee> coordsFace;
 
@@ -61,6 +64,14 @@ Case& PlateauPersonnel::getCase(const Coordonnee& c) {
         throw HarmoniesException("Coordonnées invalides sur le plateau personnel");
     }
     return it->second;
+}
+
+std::vector<Coordonnee> PlateauPersonnel::getVoisins(const Coordonnee& c) const {
+    return {
+        {c.x + 1, c.y}, {c.x - 1, c.y},
+        {c.x, c.y + 1}, {c.x, c.y - 1},
+        {c.x + 1, c.y - 1}, {c.x - 1, c.y + 1}
+    };
 }
 
 std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau) {
@@ -163,7 +174,7 @@ int PlateauPersonnel::calculerPointsBatiments() const {
     for (const auto& [coord, cas] : grille) {
         const auto& pile = cas.getJetons();
 
-        if (pile.size() != 2) continue;// seul les pille a 2 jettons m'intéresse 
+        if (pile.size() != 2) continue;// seules les piles a 2 jetons m'intéresse
 
         if (pile[1].getCouleur() != CouleurJeton::ROUGE) continue;
 
@@ -172,8 +183,8 @@ int PlateauPersonnel::calculerPointsBatiments() const {
             base != CouleurJeton::GRIS  &&
             base != CouleurJeton::MARRON) continue;
 
-        // Ici j'utilise un std::set<CouleurJeton> parce qu'un set ne stocke, que des valeurs uniques et compte auto les couleurs  voisins différents .
-       
+        // Ici j'utilise un dictionnaire std::set<CouleurJeton> parce qu'un set ne stocke que des valeurs uniques et compte auto les couleurs voisins différents .
+        std::set<CouleurJeton> couleursVoisins;
 
         for (const Coordonnee& voisin : getVoisins(coord)) {
             if (!contientCase(voisin)) continue;
@@ -201,7 +212,7 @@ int PlateauPersonnel::calculerPointsBatiments() const {
 //   Barème : longueur 1=2pts, 2=4, 3=6, 4=8, 5=11, 6=15, puis +4 pts par jeton 
 //NB: j'utilise ici l'algo BFS
 
-int PlateauPersonnel::calculerPointsRiviere() const {
+int PlateauPersonnel::calculerPointsRiviereFaceA() const {
 
     static const std::vector<int> table = {0, 2, 4, 6, 8, 11, 15};// le bareme des pts
 
@@ -214,7 +225,7 @@ int PlateauPersonnel::calculerPointsRiviere() const {
     }
 
     if (cellulesBleu.empty()) return 0;
-    // cette map (viste ) pour mettre a false les case deja visiter et aissi compter celle non vistés
+    // Ce dictionnaire associer une coordonnée à un booléen pour vérifier les cases déja visitées lors du comptage
     std::map<Coordonnee, bool> visite;
     for (const Coordonnee& c : cellulesBleu) visite[c] = false;
 
@@ -244,7 +255,7 @@ int PlateauPersonnel::calculerPointsRiviere() const {
             }
         }
 
-        auto bfsDepuis = [&composante](const Coordonnee& src) -> std::pair<Coordonnee, int> {
+        auto bfsDepuis = [&composante, this](const Coordonnee& src) -> std::pair<Coordonnee, int> {
 
             std::map<Coordonnee, int> dist;
             for (const Coordonnee& c : composante) dist[c] = -1;
@@ -299,5 +310,14 @@ int PlateauPersonnel::calculerPointsRiviere() const {
     return table[6] + (meilleureLongueur - 6) * 4;
 }
 
+int PlateauPersonnel::calculerPointsRiviere() const {
+    if (facePlateau == 'A' || facePlateau == 'a') {
+        return calculerPointsRiviereFaceA();
+    } else if (facePlateau == 'B' || facePlateau == 'b') {
+        // TODO: Implémenter calculerPointsRiviereFaceB()
+        return 0;
+    }
+    return 0;
+}
 
 } // namespace Harmonies

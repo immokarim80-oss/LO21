@@ -11,6 +11,7 @@ class PlateauPersonnel {
 private:
     size_t nbCasesMax;
     size_t nbCasesVides;
+    char facePlateau;
     std::map<Coordonnee, Case> grille;
 
 public:
@@ -23,8 +24,10 @@ public:
     Case& getCase(const Coordonnee& c);
     bool contientCase(const Coordonnee& c) const;
     //
-    int calculerPointsBatiments() const {}
-    int PlateauPersonnel::calculerPointsRiviere() const {}
+    std::vector<Coordonnee> getVoisins(const Coordonnee& c) const;
+    int calculerPointsBatiments() const;
+    int calculerPointsRiviereFaceA() const;
+    int calculerPointsRiviere() const;
 
     friend std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau);
 };

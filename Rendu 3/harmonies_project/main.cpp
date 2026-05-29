@@ -7,7 +7,7 @@ int main() {
     
     try {
         Harmonies::Jeu& jeu = Harmonies::Jeu::getInstance();
-        jeu.lancerPartie("Standard");
+        jeu.lancerPartie();
         
         if (jeu.getPartieEnCours()) {
             std::cout << "La partie est lancée" << std::endl;

@@ -107,27 +107,20 @@ void testerRemplissageEmplacements() {
     std::cout << "==> TOUS LES TESTS SONT PASSES AVEC SUCCES ! <==\n" << std::endl;
 }
 
-int main() {
-
-    // void testClasseParClasse();
-
+void testNParties(int n){
     std::cout << "[TEST] Simulation de plusieurs parties" << std::endl;
-    for(int i = 0; i < 3; ++i) {
+    for(int i = 0; i < n; ++i) {
         std::cout << "\n--- Lancement Partie " << i+1 << " ---" << std::endl;
         Partie p;
         p.demarrerPartie();
-        
+
         std::cout << p << std::endl;
         std::cout << "Etat du sac : \n" << p.getSac() << "\n";
         std::cout << "Etat de la piocheAnimal : \n" << p.getPiocheAnimal() << "\n";
         std::cout << "Etat de la piocheEsprit : \n" << p.getPiocheEsprit() << "\n";
     }
-    std::cout << "\n[TEST] Fin des tests." << std::endl;
-    testerRemplissageEmplacements();
-
-    return 0;
+    std::cout << "\n[TEST] Fin des tests de Parties" << std::endl;
 }
-
 
 void testClasseParClasse() {
     std::cout << "=== TEST PLATEAU PERSONNEL ===" << std::endl;
@@ -240,4 +233,13 @@ void testerDefausseFinDeTour() {
     }
 
     std::cout << "=> VERIFICATION REUSSIE : Le plateau est vide et la defausse est creee !\n\n";
+}
+
+int main() {
+
+    // testClasseParClasse();
+    // testNParties(2);
+    testerRemplissageEmplacements();
+
+    return 0;
 }

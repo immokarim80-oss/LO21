@@ -22,7 +22,7 @@ public:
     static Jeu& getInstance();
     static void libererInstance(); // Added to clean up singleton
 
-    void lancerPartie(const std::string& mode);
+    void lancerPartie();
     void chargerPartie(const std::string& cheminFichier);
     void sauvegarderPartie(const std::string& cheminFichier) const;
 

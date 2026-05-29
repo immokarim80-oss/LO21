@@ -261,20 +261,27 @@ PiocheEsprit::PiocheEsprit() {
                                       .ajouterElement(1, 0, {{BLEU}}));
     cartes.push_back(std::move(espritLibellule));
 
+    Motif motifTortue("Tortue");
+    motifTortue.ajouterElement(0, 0, {{BLEU}})
+        .ajouterElement(1, 0, {{BLEU}})
+        .ajouterElement(-1, 0, {{GRIS}, {GRIS}});
 
-    // Création de cartes Esprit de test avec des motifs imaginés
+    auto espritTortue = std::make_unique<CarteEsprit>(103, "Esprit Tortue", std::vector<int>{2}, motifTortue);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritTortue->ajouterMotif(Motif("TortueAdd1").ajouterElement(0, 0, {{BLEU}});
+    cartes.push_back(std::move(espritTortue));
 
-    Motif motifMontagne("Montagne");
-    motifMontagne.ajouterElement(0, 0, {{GRIS}, {GRIS}})
-                 .ajouterElement(-1, 0, {{GRIS}})
-                 .ajouterElement(1, 0, {{GRIS}});
-    cartes.push_back(std::make_unique<CarteEsprit>(103, "Esprit de la Montagne", std::vector<int>{6, 12}, motifMontagne));
+    Motif motifPapillon("Papillon");
+    motifPapillon.ajouterElement(0, 0, {{BLEU}})
+        .ajouterElement(0, -1, {{BLEU}})
+        .ajouterElement(-1, -1, {{JAUNE}})
+        .ajouterElement(1, 0, {{JAUNE}});
 
-    Motif motifRiviere("Rivière");
-    motifRiviere.ajouterElement(0, 0, {{BLEU}})
-                .ajouterElement(1, 0, {{BLEU}})
-                .ajouterElement(2, 0, {{BLEU}});
-    cartes.push_back(std::make_unique<CarteEsprit>(104, "Esprit de la Rivière", std::vector<int>{3, 7, 11}, motifRiviere));
+    auto espritPapillon = std::make_unique<CarteEsprit>(104, "Esprit Papillon", std::vector<int>{5}, motifPapillon);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritPapillon->ajouterMotif(Motif("PapillonAdd1").ajouterElement(0, 0, {{JAUNE}});
+    cartes.push_back(std::move(espritPapillon));
+
     
     melanger();
 }

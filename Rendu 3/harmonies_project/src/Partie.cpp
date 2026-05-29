@@ -15,6 +15,7 @@ Partie::Partie()
 
 void Partie::demarrerPartie() {
     remplirEmplacements();
+    remplirCartesVisibles();
     // TODO: Autres initialisations (cartes visibles, etc.)
 }
 
@@ -25,6 +26,17 @@ void Partie::remplirEmplacements() {
             for (const auto& j : jetonsPioches) {
                 emp.ajouterJeton(j);
             }
+        }
+    }
+}
+
+void Partie::remplirCartesVisibles() {
+    // Tant qu'il y a moins de 5 cartes visibles et que la pioche n'est pas vide
+    while (plateauCentral.getCartesVisibles().size() < 5 && !piocheAnimal.estVide()) {
+        // On pioche une carte et on l'ajoute au plateau central
+        std::unique_ptr<CarteAnimal> carte = piocheAnimal.piocherAnimal();
+        if (carte != nullptr) {
+            plateauCentral.ajouterCarte(std::move(carte));
         }
     }
 }

@@ -9,6 +9,66 @@
 #include "Harmonies/Sac.h"
 using namespace Harmonies;
 
+void testCartesVisibles() {
+    std::cout << "==================================================\n";
+    std::cout << "   TEST : GESTION ET AFFICHAGE DES CARTES ANIMAL  \n";
+    std::cout << "==================================================\n\n";
+
+    Harmonies::Partie partie;
+
+    // 1. Vérification initiale (Le plateau doit être vide de cartes)
+    assert(partie.getPlateauCentral().getCartesVisibles().empty());
+    std::cout << "[OK] Au depart, aucune carte n'est visible sur le plateau.\n\n";
+
+    // 2. Lancement de la partie (Remplissage automatique via demarrerPartie)
+    std::cout << "--- Action : Demarrage de la partie (Remplissage) ---\n";
+    partie.demarrerPartie();
+
+    // Récupération d'une référence modifiable pour la simulation du test
+    auto& pc = const_cast<Harmonies::PlateauCentral&>(partie.getPlateauCentral());
+    auto& pioche = const_cast<Harmonies::PiocheAnimal&>(partie.getPiocheAnimal());
+
+    // Vérification que l'on a bien 5 cartes
+    assert(pc.getCartesVisibles().size() == 5);
+    std::cout << "[OK] Le plateau a bien pioche 5 cartes.\n\n";
+
+    // AFFICHAGE 1 : État initial du plateau central
+    std::cout << "--- AFFICHAGE : Etat du plateau au Tour 1 ---\n";
+    std::cout << pc << std::endl;
+
+    // 3. Un joueur prend la 3ème carte (index 2)
+    std::cout << "--- Action : Un joueur prend la carte a l'index 2 ---\n";
+    std::string nomCartePrise = pc.getCartesVisibles()[2]->getNom();
+    std::unique_ptr<Harmonies::CarteAnimal> carteJoueur = pc.prendreCarte(2);
+
+    // Vérifications après la prise
+    assert(carteJoueur != nullptr);
+    assert(carteJoueur->getNom() == nomCartePrise);
+    assert(pc.getCartesVisibles().size() == 4);
+    std::cout << "[OK] Le joueur a recupere la carte : " << carteJoueur->getNom() << "\n";
+    std::cout << "[OK] Il reste 4 cartes sur le plateau central.\n\n";
+
+    // AFFICHAGE 2 : Le plateau avec le "trou" comblé par le décalage (erase)
+    std::cout << "--- AFFICHAGE : Plateau apres la prise (Avant remplissage) ---\n";
+    std::cout << pc << std::endl;
+
+    // 4. Fin de tour : Appel de la méthode de remplissage pour compléter le plateau
+    std::cout << "--- Action : Remplissage des cartes manquantes ---\n";
+    partie.remplirCartesVisibles();
+
+    // Vérification finale
+    assert(pc.getCartesVisibles().size() == 5);
+    std::cout << "[OK] Le plateau est de nouveau complete a 5 cartes.\n\n";
+
+    // AFFICHAGE 3 : État final avec la nouvelle carte à la fin
+    std::cout << "--- AFFICHAGE : Plateau final complete ---\n";
+    std::cout << pc << std::endl;
+
+    std::cout << "==================================================\n";
+    std::cout << " ==> TOUS LES TESTS DE CARTES SONT VALIDES ! <==  \n";
+    std::cout << "==================================================\n\n";
+}
+
 void testerRemplissageEmplacements() {
     std::cout << "--- TEST : Remplissage des Emplacements ---" << std::endl;
 

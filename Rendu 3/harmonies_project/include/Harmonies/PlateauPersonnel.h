@@ -26,8 +26,10 @@ public:
     //
     std::vector<Coordonnee> getVoisins(const Coordonnee& c) const;
     int calculerPointsBatiments() const;
-    int calculerPointsRiviereFaceA() const;
-    int calculerPointsRiviere() const;
+    int calculerPointsRiviereFaceA(bool getLongueur = false) const;
+    int calculerPointsRiviere(bool getLongueur = false) const;
+
+    void afficher(std::ostream& os, bool afficherCoordonnees = false) const;
 
     friend std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau);
 };

@@ -70,18 +70,18 @@ std::vector<Coordonnee> PlateauPersonnel::getVoisins(const Coordonnee& c) const 
     return {
         {c.x + 1, c.y}, {c.x - 1, c.y},
         {c.x, c.y + 1}, {c.x, c.y - 1},
-        {c.x + 1, c.y - 1}, {c.x - 1, c.y + 1}
+        {c.x + 1, c.y + 1}, {c.x - 1, c.y - 1}
     };
 }
 
-std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau) {
-    if (plateau.getGrille().empty()) return os;
+void PlateauPersonnel::afficher(std::ostream& os, bool afficherCoordonnees) const {
+    if (grille.empty()) return;
 
     int min_x = 1000, max_x = -1000;
     int min_vRow = 1000, max_vRow = -1000;
 
     // 1. Calcul des bornes de la grille hexagonale axiale
-    for (const auto& pair : plateau.getGrille()) {
+    for (const auto& pair : grille) {
         int x = pair.first.x;
         int y = pair.first.y;
 
@@ -110,29 +110,32 @@ std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau) {
                 int y = y_num / 2;
                 Coordonnee c{x, y};
 
-                if (plateau.contientCase(c)) {
+                if (contientCase(c)) {
                     ligneVide = false;
 
                     int pos = (x - min_x) * 5;
                     
-                    // Formatage pour afficher le jeton ou une case vide (toujours 7 caractères pour s'aligner)
                     std::string cell;
-                    const Case& casePlateau = plateau.getCase(c);
-                    const auto& jetons = casePlateau.getJetons();
-                    
-                    if (jetons.empty()) {
-                        cell = " [   ] ";
+                    if (afficherCoordonnees) {
+                        cell = "(" + std::to_string(x) + "," + std::to_string(y) + ")";
+                        while (cell.length() < 7) cell += " ";
                     } else {
-                        std::string stackStr = "";
-                        for (const auto& j : jetons) {
-                            stackStr += couleurToChar(j.getCouleur());
+                        const Case& casePlateau = getCase(c);
+                        const auto& jetons = casePlateau.getJetons();
+                        
+                        if (jetons.empty()) {
+                            cell = " [   ] ";
+                        } else {
+                            std::string stackStr = "";
+                            for (const auto& j : jetons) {
+                                stackStr += couleurToChar(j.getCouleur());
+                            }
+                            // On complète avec des espaces si on n'a pas 3 jetons
+                            while (stackStr.length() < 3) {
+                                stackStr += " ";
+                            }
+                            cell = " [" + stackStr + "] ";
                         }
-                        // On complète avec des espaces si on n'a pas 3 jetons
-                        while (stackStr.length() < 3) {
-                            stackStr += " ";
-                        }
-                        // Cela donne exactement 7 caractères : " [" (2) + stackStr (3) + "] " (2)
-                        cell = " [" + stackStr + "] ";
                     }
 
                     // Insertion de la cellule formatée dans la ligne d'affichage courante
@@ -150,9 +153,11 @@ std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau) {
             os << ligne << "\n";
         }
     }
+}
+
+std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau) {
+    plateau.afficher(os, false);
     return os;
-
-
 }
 
 
@@ -212,7 +217,7 @@ int PlateauPersonnel::calculerPointsBatiments() const {
 //   Barème : longueur 1=2pts, 2=4, 3=6, 4=8, 5=11, 6=15, puis +4 pts par jeton 
 //NB: j'utilise ici l'algo BFS
 
-int PlateauPersonnel::calculerPointsRiviereFaceA() const {
+int PlateauPersonnel::calculerPointsRiviereFaceA(bool getLongueur) const {
 
     static const std::vector<int> table = {0, 2, 4, 6, 8, 11, 15};// le bareme des pts
 
@@ -299,6 +304,9 @@ int PlateauPersonnel::calculerPointsRiviereFaceA() const {
         if (longueur > meilleureLongueur) meilleureLongueur = longueur;
     }
 
+    // Pour vérifications
+    if (getLongueur) return meilleureLongueur;
+
     // --- application du barème ---
     if (meilleureLongueur == 0) return 0;
 
@@ -310,9 +318,9 @@ int PlateauPersonnel::calculerPointsRiviereFaceA() const {
     return table[6] + (meilleureLongueur - 6) * 4;
 }
 
-int PlateauPersonnel::calculerPointsRiviere() const {
+int PlateauPersonnel::calculerPointsRiviere(bool getLongueur) const {
     if (facePlateau == 'A' || facePlateau == 'a') {
-        return calculerPointsRiviereFaceA();
+        return calculerPointsRiviereFaceA(getLongueur);
     } else if (facePlateau == 'B' || facePlateau == 'b') {
         // TODO: Implémenter calculerPointsRiviereFaceB()
         return 0;

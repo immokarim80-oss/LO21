@@ -127,11 +127,13 @@ void testClasseParClasse() {
 
     std::cout << "\n--- Face A (Initiale) ---" << std::endl;
     PlateauPersonnel plateauA('A');
-    std::cout << plateauA << std::endl;
+    plateauA.afficher(std::cout, true);
+    std::cout << std::endl;
 
     std::cout << "\n--- Face B (Initiale) ---" << std::endl;
     PlateauPersonnel plateauB('B');
-    std::cout << plateauB << std::endl;
+    plateauB.afficher(std::cout, true);
+    std::cout << std::endl;
 
     std::cout << "\n--- Face A avec quelques jetons ---" << std::endl;
     try {
@@ -235,11 +237,102 @@ void testerDefausseFinDeTour() {
     std::cout << "=> VERIFICATION REUSSIE : Le plateau est vide et la defausse est creee !\n\n";
 }
 
+void testerEmpilements() {
+    std::cout << "=== TEST : EMPILEMENTS VALIDES ET INVALIDE ===\n";
+    
+    Case c({0, 0});
+    
+    // Base Marron
+    assert(c.ajouterJeton(Jeton(CouleurJeton::MARRON)) == true);
+    
+    // Essayer de mettre du Bleu par dessus (Invalide)
+    assert(c.ajouterJeton(Jeton(CouleurJeton::BLEU)) == false);
+    
+    // Mettre du Vert sur le Marron (Valide - Arbre taille 2)
+    assert(c.ajouterJeton(Jeton(CouleurJeton::VERT)) == true);
+    
+    // Essayer de mettre du Gris sur le Vert (Invalide)
+    assert(c.ajouterJeton(Jeton(CouleurJeton::GRIS)) == false);
+    
+    // Tester Montagne
+    Case c2({0, 1});
+    assert(c2.ajouterJeton(Jeton(CouleurJeton::GRIS)) == true);
+    assert(c2.ajouterJeton(Jeton(CouleurJeton::GRIS)) == true); // Montagne taille 2
+    assert(c2.ajouterJeton(Jeton(CouleurJeton::GRIS)) == true); // Montagne taille 3
+    assert(c2.ajouterJeton(Jeton(CouleurJeton::GRIS)) == false); // Trop haut
+    
+    std::cout << "=> tests d'empiplement passés\n\n";
+}
+
+void testerPointsRiviereFaceA() {
+    std::cout << "=== TEST : POINTS RIVIERE FACE A ===\n";
+    PlateauPersonnel plateau('A');
+    
+    std::cout << "Voici la grille avec ses coordonnees axiales (x,y) :\n";
+    plateau.afficher(std::cout, true);
+    std::cout << "\n";
+    
+    // Placer une rivière de longueur 3 en suivant le périmètre
+    plateau.getCase({0, 2}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({1, 2}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({2, 2}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    
+    std::cout << "Plateau apres pose d'une riviere de longueur 3 :\n";
+    std::cout << plateau << "\n";
+    
+    int longueur = plateau.calculerPointsRiviere(true);
+    std::cout << "Longueur rivière (longueur 3) : " << longueur << "\n";
+
+    
+    // Allonger à 6 en continuant sur le périmètre
+    plateau.getCase({2, 1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({2, 0}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({1, -1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+
+    plateau.getCase({-2, 1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({-2, 0}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+
+    plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({1, 1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    
+    std::cout << "Plateau apres allongement de la riviere :\n";
+    std::cout << plateau << "\n";
+    
+    longueur = plateau.calculerPointsRiviere(true);
+    std::cout << "Longueur rivière : " << longueur << "\n";
+    
+    std::cout << "=> Fin test rivière \n\n";
+}
+
+void testerVoisins() {
+    std::cout << "=== TEST : VOISINS D'UNE COORDONNEE ===\n";
+    PlateauPersonnel plateau('A');
+
+    std::vector<Coordonnee> cibles = { {0, 0}, {-1, 0}, {2, 2} };
+    for (const auto& cible : cibles) {
+        std::cout << "Voisins mathematiques de (" << cible.x << "," << cible.y << ") :\n";
+        auto voisins = plateau.getVoisins(cible);
+        for (const auto& v : voisins) {
+            std::cout << "  - (" << v.x << "," << v.y << ") ";
+            if (plateau.contientCase(v)) {
+                std::cout << "[EXISTE sur la face A]\n";
+            } else {
+                std::cout << "[HORS PLATEAU]\n";
+            }
+        }
+        std::cout << "\n";
+    }
+    std::cout << "=> TEST VOISINS TERMINE !\n\n";
+}
+
 int main() {
 
-    // testClasseParClasse();
+     testClasseParClasse();
     // testNParties(2);
-    testerRemplissageEmplacements();
+    //testerRemplissageEmplacements();
+    //testerEmpilements();
+    //testerPointsRiviereFaceA();
+    //testerVoisins();
 
     return 0;
 }

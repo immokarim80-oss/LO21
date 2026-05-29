@@ -187,11 +187,11 @@ PiocheAnimal::PiocheAnimal() {
         .ajouterElement(-1, -1,  {{JAUNE}});
     cartes.push_back(std::make_unique<CarteAnimal>(28, "Abeille", std::vector<int>{8, 18}, motifAbeille));
 
-    Motif motifChatNoir("Chat Noir");
-    motifChatNoir.ajouterElement(0, 0, {{MARRON},{VERT}})
+    Motif motifPanthereNoire("Panthère Noire");
+    motifPanthereNoire.ajouterElement(0, 0, {{MARRON},{VERT}})
         .ajouterElement(1, 0, {{JAUNE}})
         .ajouterElement(-1, 0, {{MARRON},{VERT}});
-    cartes.push_back(std::make_unique<CarteAnimal>(29, "Chat Noir", std::vector<int>{5, 11}, motifChatNoir));
+    cartes.push_back(std::make_unique<CarteAnimal>(29, "Panthère Noire", std::vector<int>{5, 11}, motifPanthereNoire));
 
     Motif motifSinge("Singe");
     motifSinge.ajouterElement(0, 0, {{GRIS},{GRIS}})
@@ -234,23 +234,26 @@ PiocheEsprit::PiocheEsprit() {
     using enum CouleurJeton;
 
     // Vraies cartes
-    Motif motifSavane("Savane");
-    motifSavane.ajouterElement(0, 0, {{JAUNE}})
+
+    // Lion
+    Motif motifLion("Lion");
+    motifLion.ajouterElement(0, 0, {{JAUNE}})
         .ajouterElement(1, 0, {{JAUNE}})
         .ajouterElement(-1, 0, {{MARRON}, {VERT}});
 
-    auto espritSavane = std::make_unique<CarteEsprit>(101, "Esprit de la Savane", std::vector<int>{2, 2, 10}, motifSavane);
+    auto espritLion = std::make_unique<CarteEsprit>(101, "Esprit Lion", std::vector<int>{2, 2, 10}, motifLion);
     // Ajout des motifs additionnels en haut a droite de la carte
-    espritSavane->ajouterMotif(Motif("SavaneAdd1").ajouterElement(0, 0, {{JAUNE}}))
+    espritLion->ajouterMotif(Motif("LionAdd1").ajouterElement(0, 0, {{JAUNE}}))
 
-    .ajouterMotif(Motif("SavaneAdd2").ajouterElement(0, 0, {{JAUNE}})
+    .ajouterMotif(Motif("LionAdd2").ajouterElement(0, 0, {{JAUNE}})
                       .ajouterElement(1, 0, {{JAUNE}}))
 
-    .ajouterMotif(Motif("SavaneAdd2").ajouterElement(0, 0, {{JAUNE}})
+    .ajouterMotif(Motif("LionAdd3").ajouterElement(0, 0, {{JAUNE}})
                       .ajouterElement(1, 0, {{JAUNE}})
                       .ajouterElement(0, -1, {{JAUNE}}));
-    cartes.push_back(std::move(espritSavane));
+    cartes.push_back(std::move(espritLion));
 
+    // Libellule
     Motif motifLibellule("Libellule");
     motifLibellule.ajouterElement(0, 0, {{BLEU}})
                .ajouterElement(1, 0, {{MARRON}, {VERT}})
@@ -262,6 +265,7 @@ PiocheEsprit::PiocheEsprit() {
                                       .ajouterElement(1, 0, {{BLEU}}));
     cartes.push_back(std::move(espritLibellule));
 
+    // Tortue
     Motif motifTortue("Tortue");
     motifTortue.ajouterElement(0, 0, {{BLEU}})
         .ajouterElement(1, 0, {{BLEU}})
@@ -272,6 +276,7 @@ PiocheEsprit::PiocheEsprit() {
     espritTortue->ajouterMotif(Motif("TortueAdd1").ajouterElement(0, 0, {{BLEU}}));
     cartes.push_back(std::move(espritTortue));
 
+    // Papillon
     Motif motifPapillon("Papillon");
     motifPapillon.ajouterElement(0, 0, {{BLEU}})
         .ajouterElement(0, -1, {{BLEU}})
@@ -283,6 +288,79 @@ PiocheEsprit::PiocheEsprit() {
     espritPapillon->ajouterMotif(Motif("PapillonAdd1").ajouterElement(0, 0, {{JAUNE}}));
     cartes.push_back(std::move(espritPapillon));
 
+    // Biche
+    Motif motifBiche("Biche");
+    motifBiche.ajouterElement(0, 0, {{MARRON}, {VERT}})
+        .ajouterElement(1, 0, {{VERT}})
+        .ajouterElement(-1, 0, {{MARRON},{MARRON},{VERT}});
+
+    auto espritBiche = std::make_unique<CarteEsprit>(105, "Esprit Biche", std::vector<int>{4,4}, motifBiche);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritBiche->ajouterMotif(Motif("BicheAdd1").ajouterElement(0, 0, {{MARRON}, {VERT}}))
+                .ajouterMotif(Motif("BicheAdd2").ajouterElement(0, 0, {{MARRON},{MARRON}, {VERT}}));
+    cartes.push_back(std::move(espritBiche));
+
+    // Hibou
+    Motif motifHibou("Hibou");
+    motifHibou.ajouterElement(0, 0, {{MARRON},{MARRON},{VERT}})
+        .ajouterElement(-1, -1, {{VERT}})
+        .ajouterElement(-1, 0, {{VERT}});
+
+    auto espritHibou = std::make_unique<CarteEsprit>(106, "Esprit Hibou", std::vector<int>{3,3,1}, motifHibou);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritHibou->ajouterMotif(Motif("HibouAdd1").ajouterElement(0, 0, {{VERT}}))
+        .ajouterMotif(Motif("HibouAdd2").ajouterElement(0, 0, {{MARRON}, {VERT}}))
+        .ajouterMotif(Motif("HibouAdd3").ajouterElement(0, 0, {{MARRON}, {MARRON}, {VERT}}));
+    cartes.push_back(std::move(espritHibou));
+
+    // Chat Noir
+    Motif motifChatNoir("Chat Noir");
+    motifChatNoir.ajouterElement(0, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}})
+        .ajouterElement(-1, 0, {{VERT}})
+        .ajouterElement(-2, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}});
+
+    auto espritChatNoir = std::make_unique<CarteEsprit>(107, "Esprit Chat Noir", std::vector<int>{4}, motifChatNoir);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritChatNoir->ajouterMotif(Motif("ChatNoirAdd1").ajouterElement(0, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}})
+                                                      .ajouterElement(1, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}}));
+    cartes.push_back(std::move(espritChatNoir));
+
+    // Héron
+    Motif motifHeron("Héron");
+    motifHeron.ajouterElement(0, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}})
+        .ajouterElement(-1, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}})
+        .ajouterElement(-2, 0, {{JAUNE}});
+
+    auto espritHeron = std::make_unique<CarteEsprit>(108, "Esprit Héron", std::vector<int>{6}, motifHeron);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritHeron->ajouterMotif(Motif("HeronAdd1").ajouterElement(0, 0, {{ROUGE, MARRON, GRIS}, {ROUGE}})
+                                                .ajouterElement(0, -1, {{ROUGE, MARRON, GRIS}, {ROUGE}})
+                                                .ajouterElement(1, -1, {{ROUGE, MARRON, GRIS}, {ROUGE}}));
+    cartes.push_back(std::move(espritHeron));
+
+    // Bouc
+    Motif motifBouc("Bouc");
+    motifBouc.ajouterElement(0, 0, {{GRIS},{GRIS},{GRIS}})
+        .ajouterElement(-1, 0, {{GRIS}, {GRIS}});
+
+    auto espritBouc = std::make_unique<CarteEsprit>(109, "Esprit Bouc", std::vector<int>{4,4}, motifBouc);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritBouc->ajouterMotif(Motif("BoucAdd1").ajouterElement(0, 0, {{GRIS}, {GRIS}}))
+        .ajouterMotif(Motif("BoucAdd2").ajouterElement(0, 0, {{GRIS}, {GRIS}, {GRIS}}));
+    cartes.push_back(std::move(espritBouc));
+
+    // Marmotte
+    Motif motifMarmotte("Marmotte");
+    motifMarmotte.ajouterElement(0, 0, {{GRIS},{GRIS}})
+        .ajouterElement(-1, -1, {{GRIS}})
+        .ajouterElement(1, 0, {{GRIS}});
+
+    auto espritMarmotte = std::make_unique<CarteEsprit>(110, "Esprit Marmotte", std::vector<int>{3,3,1}, motifMarmotte);
+    // Ajout des motifs additionnels en haut a droite de la carte
+    espritMarmotte->ajouterMotif(Motif("MarmotteAdd1").ajouterElement(0, 0, {{GRIS}}))
+        .ajouterMotif(Motif("MarmotteAdd2").ajouterElement(0, 0, {{GRIS}, {GRIS}}))
+        .ajouterMotif(Motif("MarmotteAdd3").ajouterElement(0, 0, {{GRIS}, {GRIS}, {GRIS}}));
+    cartes.push_back(std::move(espritMarmotte));
     
     melanger();
 }

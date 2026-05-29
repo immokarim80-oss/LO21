@@ -31,6 +31,7 @@ public:
     void demarrerPartie();
     void remplirEmplacements();
     void tourSuivant();
+    void remplirCartesVisibles();
     bool verifierFinPartie() const;
     void calculerScores() const;
 

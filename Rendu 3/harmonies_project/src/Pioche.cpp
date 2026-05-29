@@ -211,6 +211,7 @@ PiocheAnimal::PiocheAnimal() {
         .ajouterElement(-1, -1, {{GRIS},{GRIS}});
     cartes.push_back(std::make_unique<CarteAnimal>(32, "Lama", std::vector<int>{5, 12}, motifLama));
 
+
     melanger();
 }
 
@@ -252,8 +253,8 @@ PiocheEsprit::PiocheEsprit() {
 
     Motif motifLibellule("Libellule");
     motifLibellule.ajouterElement(0, 0, {{BLEU}})
-        .ajouterElement(1, 0, {{MARRON}, {VERT}})
-        .ajouterElement(-1, 0, {{MARRON}, {VERT}});
+               .ajouterElement(1, 0, {{MARRON}, {VERT}})
+               .ajouterElement(-1, 0, {{MARRON}, {VERT}});
 
     auto espritLibellule = std::make_unique<CarteEsprit>(102, "Esprit Libellule", std::vector<int>{7}, motifLibellule);
     // Ajout des motifs additionnels en haut a droite de la carte

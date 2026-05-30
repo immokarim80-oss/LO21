@@ -21,6 +21,7 @@ private:
     PiocheEsprit piocheEsprit;
     PlateauCentral plateauCentral;
     bool aJoueJetons = false;
+    bool aPiocheCarte = false;
 
 public:
     Partie();

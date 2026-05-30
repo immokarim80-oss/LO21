@@ -23,11 +23,16 @@ public:
     const Case& getCase(const Coordonnee& c) const;
     Case& getCase(const Coordonnee& c);
     bool contientCase(const Coordonnee& c) const;
-    //
     std::vector<Coordonnee> getVoisins(const Coordonnee& c) const;
+
+    // SCORING
     int calculerPointsBatiments() const;
+    int calculerPointsRiviere(bool getInfo = false) const;
     int calculerPointsRiviereFaceA(bool getLongueur = false) const;
-    int calculerPointsRiviere(bool getLongueur = false) const;
+    int calculerPointsRiviereFaceB(bool getNbIles = false) const;
+    int calculerPointsArbres() const;
+    int calculerPointsChamps() const;
+    int calculerPointsMontagnes() const;
 
     void afficher(std::ostream& os, bool afficherCoordonnees = false) const;
 

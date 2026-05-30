@@ -47,6 +47,7 @@ public:
     bool estPresent(const PlateauPersonnel& p, const Coordonnee& origine) const;
     std::vector<Coordonnee> trouverToutesOccurrences(const PlateauPersonnel& p) const;
     const std::vector<ElementMotif>& getElements() const { return elements; }
+    void afficher(std::ostream& os, bool avecCube = true) const;
 };
 
 std::ostream& operator<<(std::ostream& os, const Motif& m);

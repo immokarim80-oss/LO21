@@ -25,7 +25,7 @@ void Joueur::defausserCarteAnimal(int index) {
 
 std::ostream& operator<<(std::ostream& os, const Joueur& j) {
     os << "=== JOUEUR : " << j.getNom() << " ===\n";
-    os << "Score: " << j.getScore() << "\n";
+    // os << "Score: " << j.getScore() << "\n";
     os << "Plateau Personnel:\n" << j.getPlateau() << "\n";
     if (!j.getCartesAnimalActives().empty()) {
         os << "Cartes Animal Actives:\n";

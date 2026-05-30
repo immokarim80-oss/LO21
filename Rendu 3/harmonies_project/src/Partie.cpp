@@ -48,6 +48,8 @@ void Partie::tourSuivant() {
 
 // index de 1 à 5 et non de 0 à 4
 bool Partie::piocherCarteAnimalJoueurActif(int indexCarte) {
+    if (aPiocheCarte) return false;
+    
     if (indexJoueurActif < 0 || indexJoueurActif >= static_cast<int>(joueurs.size())) {
         throw HarmoniesException("L'index du joueur actif (" + std::to_string(indexJoueurActif) + ") est invalide.");
     }
@@ -57,6 +59,7 @@ bool Partie::piocherCarteAnimalJoueurActif(int indexCarte) {
         std::unique_ptr<CarteAnimal> carte = plateauCentral.prendreCarteAnimal(indexCarte - 1);
         if (carte != nullptr) {
             joueurActif.ajouterCarteAnimal(std::move(carte));
+            aPiocheCarte = true;
             return true;
         }
     }
@@ -76,8 +79,24 @@ bool Partie::placerCubeAnimalJoueurActif(int indexCarteActive, Coordonnee cible)
     }
     
     auto& carte = cartesActives[indexCarteActive];
+
+    if (!joueurActif.getPlateau().contientCase(cible)) {
+        throw HarmoniesException("Coordonnées invalides : la case n'existe pas.");
+    }
+    
+    // Vérification si la case cible peut recevoir un cube
+    // Cela lève une exception si la case est vide de jetons ou a déjà un cube.
+    joueurActif.getPlateau().getCase(cible).validerPoseCubeAnimal();
+
+    // Vérification géométrique du Motif
     if (carte->verifierMotif(joueurActif.getPlateau(), cible)) {
+        
+        // Pose du cube
+        Cube nouveauCube(carte->getTypeCube());
+        joueurActif.getPlateauModifiable().getCase(cible).ajouterCube(nouveauCube);
+        
         carte->placerCube();
+        
         // Si la carte est terminée (donc on ne peut plus placer de cubes), on la défausse
         bool terminee = !carte->peutPlacerCube();
         if (terminee) {
@@ -85,6 +104,7 @@ bool Partie::placerCubeAnimalJoueurActif(int indexCarteActive, Coordonnee cible)
         }
         return true;
     }
+    
     return false;
 }
 
@@ -152,6 +172,7 @@ bool Partie::terminerTour() {
     
     tourSuivant();
     aJoueJetons = false;
+    aPiocheCarte = false;
     return true;
 }
 

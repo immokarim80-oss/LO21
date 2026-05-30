@@ -81,13 +81,13 @@ std::vector<Coordonnee> Motif::trouverToutesOccurrences(const PlateauPersonnel& 
     return resultats;
 }
 
-std::ostream& operator<<(std::ostream& os, const Motif& m) {
-    if (m.getElements().empty()) return os;
+void Motif::afficher(std::ostream& os, bool avecCube) const {
+    if (elements.empty()) return;
 
     int min_x = 1000, max_x = -1000;
     int min_vRow = 1000, max_vRow = -1000;
 
-    for (const auto& elem : m.getElements()) {
+    for (const auto& elem : elements) {
         int x = elem.getDx();
         int y = elem.getDy();
         if (x < min_x) min_x = x;
@@ -108,7 +108,7 @@ std::ostream& operator<<(std::ostream& os, const Motif& m) {
                 int y = y_num / 2;
                 
                 const ElementMotif* trouve = nullptr;
-                for (const auto& elem : m.getElements()) {
+                for (const auto& elem : elements) {
                     if (elem.getDx() == x && elem.getDy() == y) {
                         trouve = &elem;
                         break;
@@ -138,7 +138,12 @@ std::ostream& operator<<(std::ostream& os, const Motif& m) {
                         stackStr = leftPad + stackStr + rightPad;
                     }
                     
-                    std::string cell = "[" + stackStr + "]";
+                    std::string cell;
+                    if (avecCube && trouve->getDx() == 0 && trouve->getDy() == 0) {
+                        cell = "[" + stackStr + "C]";
+                    } else {
+                        cell = "[" + stackStr + "]";
+                    }
 
                     for (size_t i = 0; i < cell.length() && (pos + i) < ligne.length(); ++i) {
                         ligne[pos + i] = cell[i];
@@ -151,6 +156,10 @@ std::ostream& operator<<(std::ostream& os, const Motif& m) {
             os << ligne << "\n";
         }
     }
+}
+
+std::ostream& operator<<(std::ostream& os, const Motif& m) {
+    m.afficher(os, true);
     return os;
 }
 

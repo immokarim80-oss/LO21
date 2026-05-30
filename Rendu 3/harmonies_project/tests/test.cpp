@@ -567,6 +567,134 @@ void testerOrchestration() {
     std::cout << "==================================================\n\n";
 }
 
+void testerScoringArbres() {
+    std::cout << "=== TEST : SCORING DES ARBRES ===\n";
+    PlateauPersonnel plateau('A');
+    
+    // Ajout d'arbres
+    // 1 Arbre taille 1 : 1 point
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::VERT));
+    
+    // 1 Arbre taille 2 : 3 points
+    plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::MARRON));
+    plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::VERT));
+    
+    // 1 Arbre taille 3 : 7 points
+    plateau.getCase({-1, 0}).ajouterJeton(Jeton(CouleurJeton::MARRON));
+    plateau.getCase({-1, 0}).ajouterJeton(Jeton(CouleurJeton::MARRON));
+    plateau.getCase({-1, 0}).ajouterJeton(Jeton(CouleurJeton::VERT));
+    
+    // 1 Tronc sans feuilles : 0 point
+    plateau.getCase({0, 1}).ajouterJeton(Jeton(CouleurJeton::MARRON));
+    
+    std::cout << plateau << "\n";
+    
+    int score = plateau.calculerPointsArbres();
+    std::cout << "Score des arbres calcule : " << score << " points (Attendu: 7 + 1 + 3 =11 points)\n\n";
+}
+
+void testerScoringBatiments() {
+    std::cout << "=== TEST : SCORING DES BATIMENTS ===\n";
+    PlateauPersonnel plateau('A');
+
+    // Bâtiment 1: Valide, 3 couleurs différentes autour (Rouge/Rouge) => 5 points
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::ROUGE));
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::ROUGE));
+    
+    // Voisins de {0,0}: {1,0}, {-1,0}, {0,1}, {0,-1}, {1,1}, {-1,-1}
+    plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::VERT));
+    plateau.getCase({-1, 0}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({0, 1}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+
+    // Bâtiment 2: Valide en base (Gris/Rouge), mais seulement 2 couleurs voisines (Vert, Bleu, Bleu) => 0 point
+    plateau.getCase({2, 1}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+    plateau.getCase({2, 1}).ajouterJeton(Jeton(CouleurJeton::ROUGE));
+    
+    // Voisins de {2,1} incluent {1,0} qui est VERT. On ajoute BLEU en {2,0} et BLEU en {1,1}.
+    plateau.getCase({2, 0}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({1, 1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+
+    std::cout << plateau << "\n";
+    
+    int score = plateau.calculerPointsBatiments();
+    std::cout << "Score des batiments calcule : " << score << " points (Attendu: 5 points)\n\n";
+}
+
+void testerScoringChamps() {
+    std::cout << "=== TEST : SCORING DES CHAMPS ===\n";
+    PlateauPersonnel plateau('A');
+
+    // Champ 1: 3 jetons jaunes connectés => 5 points (Taille >= 2)
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+    plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+    plateau.getCase({0, 1}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+
+    // Champ 2: 1 seul jeton jaune, isolé => 0 point (Taille < 2)
+    plateau.getCase({-2, -2}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+
+    // Champ 3: 2 jetons jaunes connectés => 5 points
+    plateau.getCase({-2, 1}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+    plateau.getCase({-2, 0}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+
+    std::cout << plateau << "\n";
+    
+    int score = plateau.calculerPointsChamps();
+    std::cout << "Score des champs calcule : " << score << " points (Attendu: 10 points)\n\n";
+}
+
+void testerScoringMontagnes() {
+    std::cout << "=== TEST : SCORING DES MONTAGNES ===\n";
+    PlateauPersonnel plateau('A');
+
+    // Chaine de montagnes:
+    // Montagne 1: Taille 3 => 7 points
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+
+    // Montagne 2 (Adjacente a Montagne 1): Taille 1 => 1 point
+    plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+
+    // Montagne 3 (Adjacente a Montagne 2): Taille 2 => 3 points
+    plateau.getCase({1, -1}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+    plateau.getCase({1, -1}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+
+    // Montagne 4 (Isolée): Taille 3 => 0 point
+    plateau.getCase({-2, -2}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+    plateau.getCase({-2, -2}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+    plateau.getCase({-2, -2}).ajouterJeton(Jeton(CouleurJeton::GRIS));
+
+    std::cout << plateau << "\n";
+    
+    int score = plateau.calculerPointsMontagnes();
+    std::cout << "Score des montagnes calcule : " << score << " points (Attendu: 7 + 1 + 3 = 11 points)\n\n";
+}
+
+void testerRiviereFaceB() {
+    std::cout << "=== TEST : SCORING RIVIERE FACE B (ILES) ===\n";
+    PlateauPersonnel plateau('B');
+
+    // On va séparer le plateau en 2 îles en plaçant une ligne de jetons bleus.
+    // Les coordonnées de la face B sont différentes. On va juste placer quelques jetons bleus
+    // pour s'assurer que ça compte le bon nombre d'îles.
+    
+    // Si on met aucun jeton bleu, il doit y avoir exactement 1 île (tout le plateau).
+    int ilesInit = plateau.calculerPointsRiviereFaceB(true);
+    int scoreInit = plateau.calculerPointsRiviereFaceB(false);
+    std::cout << "Sans eau, nb iles: " << ilesInit << ", score: " << scoreInit << " (Attendu: 1 ile, 5 points)\n";
+
+    // On coupe le plateau en 2 avec une ligne d'eau
+    plateau.getCase({0, 1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+    plateau.getCase({0, -1}).ajouterJeton(Jeton(CouleurJeton::BLEU));
+
+    std::cout << "Plateau apres coupure :\n" << plateau << "\n";
+    
+    int ilesCoupe = plateau.calculerPointsRiviereFaceB(true);
+    int scoreCoupe = plateau.calculerPointsRiviereFaceB(false);
+    std::cout << "Apres coupure, nb iles: " << ilesCoupe << ", score: " << scoreCoupe << " (Attendu: 2 iles, 10 points)\n\n";
+}
+
 int main() {
     try {
         // testClasseParClasse();
@@ -579,7 +707,12 @@ int main() {
         // testerMotifAnimal();
         // testerMotifCoccinelle();
         // testerMotifLion();
-        testerOrchestration();
+        // testerOrchestration();
+        testerScoringArbres();
+        testerScoringBatiments();
+        testerScoringChamps();
+        testerScoringMontagnes();
+        testerRiviereFaceB();
     } catch (const HarmoniesException& e) {
         std::cout << e.getInfo() << "\n";
     }

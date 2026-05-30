@@ -124,7 +124,11 @@ void PlateauPersonnel::afficher(std::ostream& os, bool afficherCoordonnees) cons
                         const auto& jetons = casePlateau.getJetons();
                         
                         if (jetons.empty()) {
-                            cell = " [   ] ";
+                            if (casePlateau.getOccupant() != nullptr) {
+                                cell = " [   ](C)"; // /!\ pas possible d'avoir un cube sans jetons, mais affichage quand même
+                            } else {
+                                cell = " [   ] ";
+                            }
                         } else {
                             std::string stackStr = "";
                             for (const auto& j : jetons) {
@@ -134,7 +138,11 @@ void PlateauPersonnel::afficher(std::ostream& os, bool afficherCoordonnees) cons
                             while (stackStr.length() < 3) {
                                 stackStr += " ";
                             }
-                            cell = " [" + stackStr + "] ";
+                            if (casePlateau.getOccupant() != nullptr) {
+                                cell = " [" + stackStr + "C] ";
+                            } else {
+                                cell = " [" + stackStr + "] ";
+                            }
                         }
                     }
 
@@ -162,22 +170,23 @@ std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau) {
 
 
 
-//************* */
+//*************
 // STEVE
 //*************
-//  SCORING batiment 
-//*************************************************************** */
-// Règle harmonies
-//   Un Bâtiment = 1 jeton rouge posé sur 1 jeton ROUGE/GRIS/MARRON (pile de hauteur 2).
-//   Il rapporte 5 points sil est entouré d'au moins 3 couleurs diffrente parmi ses
-//   voisins. Seul le jeton du dessus de chaque voisin est pris en compte sinon, il rapporte 0 point.
+//  SCORING batiment
+/*
+    Règle harmonies
+    Un Bâtiment = 1 jeton rouge posé sur 1 jeton ROUGE/GRIS/MARRON (pile de hauteur 2).
+    Il rapporte 5 points sil est entouré d'au moins 3 couleurs diffrente parmi ses
+    voisins. Seul le jeton du dessus de chaque voisin est pris en compte sinon, il rapporte 0 point.
+*/
 
 int PlateauPersonnel::calculerPointsBatiments() const {
     int score = 0;
 
     // Ici je parcours toutes les cases de la grille 
-    for (const auto& [coord, cas] : grille) {
-        const auto& pile = cas.getJetons();
+    for (const auto& [coord, case_] : grille) {
+        const auto& pile = case_.getJetons();
 
         if (pile.size() != 2) continue;// seules les piles a 2 jetons m'intéresse
 
@@ -208,29 +217,40 @@ int PlateauPersonnel::calculerPointsBatiments() const {
     return score;
 }
 
+// SCORING eau : appelle la bonne fonction selon la face du plateau
+int PlateauPersonnel::calculerPointsRiviere(bool getInfo) const {
+    if (facePlateau == 'A' || facePlateau == 'a') {
+        return calculerPointsRiviereFaceA(getInfo);
+    } else if (facePlateau == 'B' || facePlateau == 'b') {
+        return calculerPointsRiviereFaceB(getInfo);
+    }
+    return 0;
+}
 
-
+//*************
+// STEVE
+//*************
 // SCORING eau face A
-// "******************************
-
-//   je compte le nombre de jetons sur le plus court chemin entre les deux extrémités
-//   Barème : longueur 1=2pts, 2=4, 3=6, 4=8, 5=11, 6=15, puis +4 pts par jeton 
-//NB: j'utilise ici l'algo BFS
+/*
+    Comptage du nombre de jetons sur le plus court chemin entre les deux extrémités
+    Barème : longueur 1=2pts, 2=4, 3=6, 4=8, 5=11, 6=15, puis +4 pts par jeton
+    NB: j'utilise ici l'algo BFS
+*/
 
 int PlateauPersonnel::calculerPointsRiviereFaceA(bool getLongueur) const {
 
     static const std::vector<int> table = {0, 2, 4, 6, 8, 11, 15};// le bareme des pts
 
-    std::vector<Coordonnee> cellulesBleu;// pour totaliser les cases de jetton bleu
-    for (const auto& [coord, cas] : grille) {
-        const auto& pile = cas.getJetons();
+    std::vector<Coordonnee> cellulesBleu;// pour garder en mémoire les coordonnées des cases de jetons bleu
+    for (const auto& [coord, case_] : grille) {
+        const auto& pile = case_.getJetons();
         if (!pile.empty() && pile.back().getCouleur() == CouleurJeton::BLEU) {
             cellulesBleu.push_back(coord);
         }
     }
 
     if (cellulesBleu.empty()) return 0;
-    // Ce dictionnaire associer une coordonnée à un booléen pour vérifier les cases déja visitées lors du comptage
+    // Ce dictionnaire associe une coordonnée à un booléen pour vérifier les cases déja visitées lors du comptage
     std::map<Coordonnee, bool> visite;
     for (const Coordonnee& c : cellulesBleu) visite[c] = false;
 
@@ -304,7 +324,7 @@ int PlateauPersonnel::calculerPointsRiviereFaceA(bool getLongueur) const {
         if (longueur > meilleureLongueur) meilleureLongueur = longueur;
     }
 
-    // Pour vérifications
+    // Pour debug
     if (getLongueur) return meilleureLongueur;
 
     // --- application du barème ---
@@ -314,18 +334,195 @@ int PlateauPersonnel::calculerPointsRiviereFaceA(bool getLongueur) const {
         return table[meilleureLongueur];// d'apres le tableau de bareme fait plus haut
     }
 
-    // Ici j'ajoute 4 points par jeton au-delà de 6 parce que c'est la règle officielle
+    // Ici ajout de 4 points par jeton au-delà de 6 car c'est la règle officielle
     return table[6] + (meilleureLongueur - 6) * 4;
 }
 
-int PlateauPersonnel::calculerPointsRiviere(bool getLongueur) const {
-    if (facePlateau == 'A' || facePlateau == 'a') {
-        return calculerPointsRiviereFaceA(getLongueur);
-    } else if (facePlateau == 'B' || facePlateau == 'b') {
-        // TODO: Implémenter calculerPointsRiviereFaceB()
-        return 0;
+// SCORING eau face B
+/*
+    Comptage du nombre d'îles qui correspond au nombre de composantes connexes du plateau en supprimant les cases avec 1 jeton bleu
+    Barème : +5pts par île
+    Algo BFS pour trouver les composantes connexes
+*/
+
+int PlateauPersonnel::calculerPointsRiviereFaceB(bool getNbIles) const {
+    int nbIles = 0;
+    std::map<Coordonnee, bool> visite;
+    
+    // Initialisation
+    for (const auto& [coord, cas] : grille) {
+        const auto& pile = cas.getJetons();
+        if (!pile.empty() && pile.back().getCouleur() == CouleurJeton::BLEU) {
+            visite[coord] = true; // L'eau (rivière) agit comme une frontière, elle ne fait pas partie des îles
+        } else {
+            visite[coord] = false;
+        }
     }
-    return 0;
+
+    for (const auto& [coord, estVisite] : visite) {
+        if (estVisite) continue; // Soit c'est de l'eau, soit c'est une île déjà visitée
+
+        nbIles++;
+        
+        // BFS pour explorer toute l'île
+        std::queue<Coordonnee> file;
+        file.push(coord);
+        visite[coord] = true;
+
+        while (!file.empty()) {
+            Coordonnee courant = file.front();
+            file.pop();
+
+            for (const Coordonnee& v : getVoisins(courant)) {
+                if (contientCase(v) && !visite[v]) {
+                    visite[v] = true;
+                    file.push(v);
+                }
+            }
+        }
+    }
+
+    if (getNbIles) return nbIles;
+    return nbIles * 5; // 5 points par île
+}
+
+// SCORING arbres
+/*
+    Règle harmonies:
+    1 jeton vert = 1 pt
+    1 marron + 1 vert = 3 pts
+    2 marron + 1 vert = 7 pts
+*/
+int PlateauPersonnel::calculerPointsArbres() const {
+    int score = 0;
+    for (const auto& [coord, case_] : grille) {
+        const auto& pile = case_.getJetons();
+        if (pile.empty()) continue;
+        
+        // Un arbre doit se terminer par un feuillage vert
+        // Donc il suffit de vérifier la hauteur des empilements de case ayant un jeton vert au sommet
+        if (pile.back().getCouleur() != CouleurJeton::VERT) continue;
+        
+        if (pile.size() == 1) {
+            // [VERT]
+            score += 1;
+        } else if (pile.size() == 2) {
+            if (pile[0].getCouleur() == CouleurJeton::MARRON) {
+                // [MARRON, VERT]
+                score += 3;
+            }
+        } else if (pile.size() == 3) {
+            if (pile[0].getCouleur() == CouleurJeton::MARRON && pile[1].getCouleur() == CouleurJeton::MARRON) {
+                // [MARRON, MARRON, VERT]
+                score += 7;
+            }
+        }
+    }
+    return score;
+}
+
+// SCORING champs
+/*
+    Règle harmonies:
+    5 points par Champ d'au moins 2 jetons (reliés entre eux).
+    Si plus de 2, ça ne rapporte quand même que 5 points (ça compte comme 1 seul champ).
+*/
+int PlateauPersonnel::calculerPointsChamps() const {
+    int score = 0;
+
+    // Liste de coordonnées des jetons jaunes
+    std::vector<Coordonnee> cellulesJaunes;
+
+    // On itère sur le plateau pour les trouver et les ajouter à la liste
+    for (const auto& [coord, case_] : grille) {
+        const auto& pile = case_.getJetons();
+        if (!pile.empty() && pile.back().getCouleur() == CouleurJeton::JAUNE) {
+            cellulesJaunes.push_back(coord);
+        }
+    }
+
+    // Si aucun jeton jaune on renvoie 0
+    if (cellulesJaunes.empty()) return 0;
+
+    // On fait un dictionnaire qui associe une coordonnée avec un jeton jaune à un booléen pour savoir si il est déja visité
+    std::map<Coordonnee, bool> visite;
+    for (const Coordonnee& c : cellulesJaunes) visite[c] = false;
+
+    for (const Coordonnee& depart : cellulesJaunes) {
+        if (visite.at(depart)) continue; // déjà compté dans un champ précédent
+
+        // Parcourir le champ entier avec un BFS
+        int tailleChamp = 0;
+        std::queue<Coordonnee> file; // File pour parcours en largeur (BFS)
+        
+        file.push(depart);
+        visite[depart] = true;
+
+        while (!file.empty()) {
+            Coordonnee courant = file.front();
+            file.pop();
+            tailleChamp++;
+
+            for (const Coordonnee& v : getVoisins(courant)) {
+                if (visite.count(v) && !visite.at(v)) {
+                    visite[v] = true;
+                    file.push(v);
+                }
+            }
+        }
+
+        // S'il fait au moins 2 jetons de taille, il rapporte 5 points
+        if (tailleChamp >= 2) {
+            score += 5;
+        }
+    }
+
+    return score;
+}
+
+// SCORING montagnes
+/*
+    Règle harmonies:
+    1 jeton gris = 1 pt, 2 jetons gris = 3 pts, 3 jetons gris = 7 pts.
+    MAIS une montagne ne rapporte des points QUE SI elle est adjacente à au moins
+    une autre montagne (taille quelconque).
+*/
+int PlateauPersonnel::calculerPointsMontagnes() const {
+    int score = 0;
+
+    for (const auto& [coord, case_] : grille) {
+        const auto& pile = case_.getJetons();
+        if (pile.empty()) continue;
+
+        // On vérifie si c'est une montagne en vérifiant si le jeton au sommet est GRIS
+        if (pile.back().getCouleur() != CouleurJeton::GRIS) continue;
+
+        // Vérifier l'adjacence à au moins une autre montagne
+        bool adjacenteAutreMontagne = false;
+        for (const Coordonnee& voisin : getVoisins(coord)) {
+            if (!contientCase(voisin)) continue;
+
+            const auto& pileVoisin = grille.at(voisin).getJetons();
+            if (!pileVoisin.empty() && pileVoisin.back().getCouleur() == CouleurJeton::GRIS) {
+                adjacenteAutreMontagne = true;
+                break;
+            }
+        }
+
+        // Si elle est isolée, elle rapporte 0 point
+        if (!adjacenteAutreMontagne) continue;
+
+        // Sinon, calcul des points selon la hauteur
+        if (pile.size() == 1) {
+            score += 1;
+        } else if (pile.size() == 2) {
+            score += 3;
+        } else if (pile.size() == 3) {
+            score += 7;
+        }
+    }
+
+    return score;
 }
 
 } // namespace Harmonies

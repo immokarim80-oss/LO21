@@ -49,7 +49,7 @@ public:
     size_t hauteur() const { return jetons.size(); }
     bool estVide() const { return jetons.empty(); }
     void validerPlacement(CouleurJeton couleurAPoser) const;
-    void validerPoseCubeAnimal() const;
+    void validerPoseCube() const;
 };
 
 } // namespace Harmonies

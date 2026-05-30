@@ -525,4 +525,14 @@ int PlateauPersonnel::calculerPointsMontagnes() const {
     return score;
 }
 
+int PlateauPersonnel::getNombreCasesVides() const {
+    int count = 0;
+    for (const auto& [coord, case_] : grille) {
+        if (case_.estVide()) {
+            count++;
+        }
+    }
+    return count;
+}
+
 } // namespace Harmonies

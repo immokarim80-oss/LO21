@@ -26,11 +26,11 @@ void Jeu::libererInstance() {
     }
 }
 
-void Jeu::lancerPartie() {
+void Jeu::lancerPartie(int nbJoueurs, const std::vector<std::string>& nomsJoueurs, char facePlateau, bool espritActif) {
     if (partieEnCours != nullptr) {
         delete partieEnCours;
     }
-    partieEnCours = new Partie();
+    partieEnCours = new Partie(nbJoueurs, nomsJoueurs, facePlateau, espritActif);
 }
 
 void Jeu::chargerPartie(const std::string& cheminFichier) {

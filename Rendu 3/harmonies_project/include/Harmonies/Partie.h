@@ -12,9 +12,8 @@
 namespace Harmonies {
 
 class Partie {
-private:
     int indexJoueurActif;
-    std::string mode;
+    bool modeEspritActif;
     std::vector<Joueur> joueurs;
     Sac sac;
     PiocheAnimal piocheAnimal;
@@ -22,9 +21,10 @@ private:
     PlateauCentral plateauCentral;
     bool aJoueJetons = false;
     bool aPiocheCarte = false;
+    bool finDePartieDeclenchee = false;
 
 public:
-    Partie();
+    Partie(int nbJoueurs = 2, const std::vector<std::string>& nomsJoueurs = {"Joueur1", "Joueur2"}, char facePlateau = 'A', bool espritActif = false);
     ~Partie() = default;
 
     Partie(const Partie&) = delete;
@@ -35,16 +35,18 @@ public:
     void tourSuivant();
     void remplirCartesVisibles();
     bool verifierFinPartie() const;
-    void calculerScores() const;
+    void calculerScores();
     
     // Actions du tour
     bool placerCubeAnimalJoueurActif(int indexCarteActive, Coordonnee cible);
+    bool placerCubeEspritJoueurActif(Coordonnee cible);
     bool prendreEtPoserJetonsJoueurActif(int indexEmplacement, std::vector<Coordonnee> cibles);
     bool terminerTour();
 
     Sac& getSac(){ return sac; }
     const std::vector<Joueur>& getJoueurs() const { return joueurs; }
     int getIndexJoueurActif() const { return indexJoueurActif; }
+    bool getModeEspritActif() const { return modeEspritActif; }
     Joueur& getJoueurActif() { return joueurs[indexJoueurActif]; }
 
     const PlateauCentral& getPlateauCentral() const { return plateauCentral; }

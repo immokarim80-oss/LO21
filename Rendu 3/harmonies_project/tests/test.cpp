@@ -695,6 +695,50 @@ void testerRiviereFaceB() {
     std::cout << "Apres coupure, nb iles: " << ilesCoupe << ", score: " << scoreCoupe << " (Attendu: 2 iles, 10 points)\n\n";
 }
 
+void testerCalculerScoresGlobal() {
+    std::cout << "=== TEST : SCORING GLOBAL DE LA PARTIE ===\n";
+    
+    // On crée une partie avec 1 seul joueur pour simplifier
+    Harmonies::Partie partie(1, {"JoueurTest"}, 'A', false);
+    
+    // On va remplir son plateau pour faire quelques points de paysages
+    Harmonies::Joueur& joueur = partie.getJoueurActif();
+    Harmonies::PlateauPersonnel& plateau = joueur.getPlateauModifiable();
+    
+    // 1 Arbre taille 1 : 1 point
+    try {
+        plateau.getCase({0, 0}).ajouterJeton(Jeton(CouleurJeton::VERT));
+        
+        // 1 Champ (2 jetons jaunes connectes) : 5 points
+        plateau.getCase({1, 0}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+        plateau.getCase({2, 0}).ajouterJeton(Jeton(CouleurJeton::JAUNE));
+    } catch(const HarmoniesException& e) {}
+    
+    // --> Paysages prévus : 1 (Arbre) + 5 (Champ) = 6 points
+    
+    // Ajout d'une Carte Animal
+    Harmonies::Motif motifTest("Test");
+    // La carte a 2 paliers: 4 points (1 cube), 9 points (2 cubes)
+    auto carte = std::make_unique<Harmonies::CarteAnimal>(1, "TestAnimal", std::vector<int>{4, 9}, motifTest);
+    
+    // On force la pose d'un cube directement sur la carte pour simuler qu'elle rapporte 4 points
+    carte->placerCube();
+    
+    joueur.ajouterCarteAnimal(std::move(carte));
+    
+    // --> Animaux prévus : 4 points
+    // TOTAL prévu : 6 + 4 = 10 points
+    
+    // On lance le calcul global
+    partie.calculerScores();
+    
+    int scoreFinal = partie.getJoueurs()[0].getScore();
+    std::cout << "Score final du joueur calcule par la Partie : " << scoreFinal << " points (Attendu: 10 points)\n";
+    assert(scoreFinal == 10);
+    
+    std::cout << "=> TEST SCORING GLOBAL PASSE \n\n";
+}
+
 int main() {
     try {
         // testClasseParClasse();
@@ -713,6 +757,8 @@ int main() {
         testerScoringChamps();
         testerScoringMontagnes();
         testerRiviereFaceB();
+        
+        testerCalculerScoresGlobal();
     } catch (const HarmoniesException& e) {
         std::cout << e.getInfo() << "\n";
     }

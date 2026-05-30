@@ -31,11 +31,14 @@ public:
     PlateauPersonnel& getPlateauModifiable() { return plateau; }
     const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimalActives() const { return cartesAnimalActives; }
     const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimalSauvegardees() const { return cartesAnimalDefaussees; }
+    int getNbCubesAnimalPlaces() const;
 
     bool peutPrendreCarteAnimal() const { return cartesAnimalActives.size() < 4; }
     bool ajouterCarteAnimal(std::unique_ptr<CarteAnimal> carte);
     void defausserCarteAnimal(int index);
     const CarteEsprit* getCarteEsprit() const { return carteEsprit.get(); }
+    CarteEsprit* getCarteEspritModifiable() { return carteEsprit.get(); }
+    void setCarteEsprit(std::unique_ptr<CarteEsprit> carte);
     
 };
 

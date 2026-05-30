@@ -34,6 +34,8 @@ public:
     int calculerPointsChamps() const;
     int calculerPointsMontagnes() const;
 
+    int getNombreCasesVides() const;
+
     void afficher(std::ostream& os, bool afficherCoordonnees = false) const;
 
     friend std::ostream& operator<<(std::ostream& os, const PlateauPersonnel& plateau);

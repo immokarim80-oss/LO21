@@ -3,21 +3,31 @@
 
 namespace Harmonies {
 
-Partie::Partie() 
-    : indexJoueurActif(0), 
-      plateauCentral(2) // Default nbJoueurs = 2
+Partie::Partie(int nbJoueurs, const std::vector<std::string>& nomsJoueurs, char facePlateau, bool espritActif)
+    : indexJoueurActif(0),
+      modeEspritActif(espritActif),
+      plateauCentral(nbJoueurs) 
 {
-    // Ajout avec emplace_back pour les vecteurs permet de ne pas recopier totalement la mémoire du tableau a un autre endroit quand on ajoute un nouveau joueur
-    // TO DO CHANGER
-    // Création de joueurs fictifs pour les tests
-    joueurs.emplace_back("Joueur1", 'A');
-    joueurs.emplace_back("Joueur2", 'A');
+    // ************************A FAIRE COMPRENDRE CA :
+    // Limiter le nombre de joueurs à la taille du tableau des noms (sécurité)
+    int limit = std::min(nbJoueurs, static_cast<int>(nomsJoueurs.size()));
+    for (int i = 0; i < limit; ++i) {
+        joueurs.emplace_back(nomsJoueurs[i], facePlateau);
+    }
 }
 
 void Partie::demarrerPartie() {
     remplirEmplacements();
     remplirCartesVisibles();
-    // TODO: Autres initialisations (cartes visibles, etc.)
+    
+    if (modeEspritActif) {
+        for (auto& joueur : joueurs) {
+            std::unique_ptr<CarteEsprit> carte = piocheEsprit.piocherEsprit();
+            if (carte) {
+                joueur.setCarteEsprit(std::move(carte));
+            }
+        }
+    }
 }
 
 void Partie::remplirEmplacements() {
@@ -26,6 +36,10 @@ void Partie::remplirEmplacements() {
             std::vector<Jeton> jetonsPioches = sac.piocher(3);
             for (const auto& j : jetonsPioches) {
                 emp.ajouterJeton(j);
+            }
+            if (jetonsPioches.size() < 3) {
+                // Le sac est vide et ne peut pas remplir complètement l'emplacement
+                finDePartieDeclenchee = true;
             }
         }
     }
@@ -86,7 +100,7 @@ bool Partie::placerCubeAnimalJoueurActif(int indexCarteActive, Coordonnee cible)
     
     // Vérification si la case cible peut recevoir un cube
     // Cela lève une exception si la case est vide de jetons ou a déjà un cube.
-    joueurActif.getPlateau().getCase(cible).validerPoseCubeAnimal();
+    joueurActif.getPlateau().getCase(cible).validerPoseCube();
 
     // Vérification géométrique du Motif
     if (carte->verifierMotif(joueurActif.getPlateau(), cible)) {
@@ -102,6 +116,44 @@ bool Partie::placerCubeAnimalJoueurActif(int indexCarteActive, Coordonnee cible)
         if (terminee) {
             joueurActif.defausserCarteAnimal(indexCarteActive);
         }
+        return true;
+    }
+    
+    return false;
+}
+
+bool Partie::placerCubeEspritJoueurActif(Coordonnee cible) {
+    if (indexJoueurActif < 0 || indexJoueurActif >= static_cast<int>(joueurs.size())) {
+        throw HarmoniesException("L'index du joueur actif est invalide.");
+    }
+    
+    Joueur& joueurActif = joueurs[indexJoueurActif];
+    CarteEsprit* carte = joueurActif.getCarteEspritModifiable();
+    
+    if (carte == nullptr) {
+        return false;
+    }
+
+    if (!carte->peutPlacerCube()) {
+        throw HarmoniesException("Le cube a deja ete place sur cette carte Esprit.");
+    }
+
+    if (!joueurActif.getPlateau().contientCase(cible)) {
+        throw HarmoniesException("Coordonnees invalides : la case n'existe pas.");
+    }
+    
+    // Vérification si la case cible peut recevoir un cube
+    joueurActif.getPlateau().getCase(cible).validerPoseCube();
+
+    // Vérification géométrique du Motif
+    if (carte->verifierMotif(joueurActif.getPlateau(), cible)) {
+        
+        // Pose du cube
+        Cube nouveauCube(carte->getTypeCube());
+        joueurActif.getPlateauModifiable().getCase(cible).ajouterCube(nouveauCube);
+        
+        carte->placerCube();
+        
         return true;
     }
     
@@ -168,8 +220,14 @@ bool Partie::terminerTour() {
     if (joueurs.size() == 1) {
         plateauCentral.viderEmplacements();
     }
+    // La vérification de fin de partie pour le manque de jetons pour remplir les emplacements est faite dans cette fonction
     remplirEmplacements();
     
+    // Vérifier si le joueur actif a 2 cases vides ou moins sur son plateau
+    if (joueurs[indexJoueurActif].getPlateau().getNombreCasesVides() <= 2) {
+        finDePartieDeclenchee = true;
+    }
+
     tourSuivant();
     aJoueJetons = false;
     aPiocheCarte = false;
@@ -177,12 +235,29 @@ bool Partie::terminerTour() {
 }
 
 bool Partie::verifierFinPartie() const {
-    // TODO: Implementation
-    return false;
+    return finDePartieDeclenchee;
 }
 
-void Partie::calculerScores() const {
-    // TODO: Implementation
+void Partie::calculerScores() {
+    for (auto& joueur : joueurs) {
+        int pointsPaysages = 0;
+        pointsPaysages += joueur.getPlateau().calculerPointsBatiments();
+        pointsPaysages += joueur.getPlateau().calculerPointsArbres();
+        pointsPaysages += joueur.getPlateau().calculerPointsChamps();
+        pointsPaysages += joueur.getPlateau().calculerPointsMontagnes();
+        pointsPaysages += joueur.getPlateau().calculerPointsRiviere();
+        
+        int pointsAnimaux = 0;
+        for (const auto& carte : joueur.getCartesAnimalActives()) {
+            pointsAnimaux += carte->calculerPoints(joueur.getPlateau());
+        }
+        for (const auto& carte : joueur.getCartesAnimalSauvegardees()) {
+            pointsAnimaux += carte->calculerPoints(joueur.getPlateau());
+        }
+        
+        int scoreTotal = pointsPaysages + pointsAnimaux;
+        joueur.ajouterScore(scoreTotal);
+    }
 }
 
 std::ostream& operator<<(std::ostream& os, const Partie& p) {

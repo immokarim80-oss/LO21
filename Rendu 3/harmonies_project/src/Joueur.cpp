@@ -23,6 +23,21 @@ void Joueur::defausserCarteAnimal(int index) {
     }
 }
 
+void Joueur::setCarteEsprit(std::unique_ptr<CarteEsprit> carte) {
+    carteEsprit = std::move(carte);
+}
+
+int Joueur::getNbCubesAnimalPlaces() const {
+    int cubes = 0;
+    for (const auto& carte : cartesAnimalActives) {
+        cubes += carte->getCubesPlaces();
+    }
+    for (const auto& carte : cartesAnimalDefaussees) {
+        cubes += carte->getCubesPlaces();
+    }
+    return cubes;
+}
+
 std::ostream& operator<<(std::ostream& os, const Joueur& j) {
     os << "=== JOUEUR : " << j.getNom() << " ===\n";
     // os << "Score: " << j.getScore() << "\n";

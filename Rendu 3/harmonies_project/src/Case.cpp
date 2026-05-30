@@ -37,7 +37,7 @@
 
   bool Case::ajouterCube(Cube c) {
       try {
-          validerPoseCubeAnimal();
+          validerPoseCube();
           occupant = c;
           return true;
       } catch (const HarmoniesException& e) {
@@ -91,17 +91,17 @@
       throw HarmoniesException("Couleur inconnue.");
   }
 
-  //  VALIDATION CUBE ANIMAL
+  //  VALIDATION CUBE
 
-  void Case::validerPoseCubeAnimal() const {
+  void Case::validerPoseCube() const {
       if (estVide())
           throw HarmoniesException(
-              "Impossible : un cube Animal ne peut pas etre pose sur une case vide. "
+              "Impossible : un cube ne peut pas etre pose sur une case vide. "
               "Il faut d'abord y placer au moins un jeton."
           );
       if (occupant.has_value()) // équivalent à !=nullptr (Cube est std::optional<Cube>)
           throw HarmoniesException(
-              "Impossible : un cube Animal est deja present sur cette case. "
+              "Impossible : un cube est deja present sur cette case. "
               "Une case ne peut contenir qu'un seul cube."
           );
   }

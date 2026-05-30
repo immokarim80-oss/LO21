@@ -21,8 +21,8 @@ std::ostream& operator<<(std::ostream& os, const Carte& c) {
 
 // CarteAnimal
 int CarteAnimal::calculerPoints(const PlateauPersonnel& p) const {
-    // TODO: Implementation logic
-    return 0;
+    if (cubesPlaces == 0) return 0;
+    return paliersDePoints[cubesPlaces - 1];
 }
 
 void CarteAnimal::afficher(std::ostream& os) const {

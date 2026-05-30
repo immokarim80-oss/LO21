@@ -10,8 +10,18 @@ Motif& Motif::ajouterElement(int dx, int dy, const std::vector<std::vector<Coule
 }
 
 bool Motif::estPresent(const PlateauPersonnel& p, const Coordonnee& origine) const {
+    /*
+     * Les motifs sont représentés par des élémentsMotifs (empilements de jetons)
+     * avec des coordonnées x,y qui correspondent aux distances relatives par rapport à
+     * l'élémentsMotifs (l'empilement) avec le cube qui sera en (dx,dy) = (0,0)
+     * Les coordonnées axiales permettent alors de faire des rotations de 60 degrés avec x' = y, y' = y - x
+    */
+
+    // On teste toutes les rotations possibles
     for (int rot = 0; rot < 6; ++rot) {
-        bool match = true;
+        bool match = true; // Gère la vérification du motif
+
+        // On récupère les elementsMotifs du Motif courant puis on applique les rotations sur leurs coordonnées dx,dy
         for (const auto& elem : elements) {
             int dx = elem.getDx();
             int dy = elem.getDy();
@@ -23,9 +33,11 @@ bool Motif::estPresent(const PlateauPersonnel& p, const Coordonnee& origine) con
                 dx = temp_dx;
                 dy = temp_dy;
             }
-            
+
+            // On récupère la coordonnée cible à vérifier pour l'elementMotif courant à partir du nouveau décalage
             Coordonnee cible = {origine.x + dx, origine.y + dy};
             
+            // Coordonnées de case n'existe pas
             if (!p.contientCase(cible)) {
                 match = false;
                 break;

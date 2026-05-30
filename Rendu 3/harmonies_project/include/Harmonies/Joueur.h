@@ -16,7 +16,8 @@ private:
     std::string nom;
     int scoreTotal;
     PlateauPersonnel plateau;
-    std::vector<std::unique_ptr<CarteAnimal>> cartesAnimal;
+    std::vector<std::unique_ptr<CarteAnimal>> cartesAnimalActives;
+    std::vector<std::unique_ptr<CarteAnimal>> cartesAnimalDefaussees;
     std::unique_ptr<CarteEsprit> carteEsprit;
 
 public:
@@ -27,10 +28,15 @@ public:
     void ajouterScore(int points) { scoreTotal += points; }
     
     const PlateauPersonnel& getPlateau() const { return plateau; }
-    const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimal() const { return cartesAnimal; }
+    PlateauPersonnel& getPlateauModifiable() { return plateau; }
+    const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimalActives() const { return cartesAnimalActives; }
+    const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimalSauvegardees() const { return cartesAnimalDefaussees; }
+
+    bool peutPrendreCarteAnimal() const { return cartesAnimalActives.size() < 4; }
+    bool ajouterCarteAnimal(std::unique_ptr<CarteAnimal> carte);
+    void defausserCarteAnimal(int index);
     const CarteEsprit* getCarteEsprit() const { return carteEsprit.get(); }
     
-    void jouerTour(PlateauCentral& plateauC);
 };
 
 std::ostream& operator<<(std::ostream& os, const Joueur& j);

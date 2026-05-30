@@ -26,10 +26,19 @@
       }
   }
 
-  bool Case::ajouterCube(Cube* c) {
+  Jeton Case::retirerDernierJeton() {
+      if (jetons.empty()) {
+          throw HarmoniesException("Impossible de retirer un jeton : la case est vide.");
+      }
+      Jeton j = jetons.back();
+      jetons.pop_back();
+      return j;
+  }
+
+  bool Case::ajouterCube(Cube c) {
       try {
           validerPoseCubeAnimal();
-          cube = c;
+          occupant = c;
           return true;
       } catch (const HarmoniesException& e) {
           std::cout << "[REFUS] " << e.getInfo() << "\n";
@@ -50,7 +59,7 @@
 
   void Case::validerPlacement(CouleurJeton couleur) const {
 
-      if (cube != nullptr)
+      if (occupant.has_value())
           throw HarmoniesException(
               "Impossible : un cube Animal est deja present sur cette case. "
               "On ne peut pas poser de jeton par-dessus ou en dessous d'un cube."
@@ -90,7 +99,7 @@
               "Impossible : un cube Animal ne peut pas etre pose sur une case vide. "
               "Il faut d'abord y placer au moins un jeton."
           );
-      if (cube != nullptr)
+      if (occupant.has_value()) // équivalent à !=nullptr (Cube est std::optional<Cube>)
           throw HarmoniesException(
               "Impossible : un cube Animal est deja present sur cette case. "
               "Une case ne peut contenir qu'un seul cube."

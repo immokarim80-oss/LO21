@@ -17,13 +17,13 @@ private:
 public:
     explicit PlateauCentral(size_t nbJoueurs);
     
-    void ajouterCarte(std::unique_ptr<CarteAnimal> c);
-    std::unique_ptr<CarteAnimal> prendreCarte(int index);
-    std::vector<Jeton> viderEmplacements();
+    void ajouterCarteAnimal(std::unique_ptr<CarteAnimal> c);
+    std::unique_ptr<CarteAnimal> prendreCarteAnimal(int index);
+    void viderEmplacements();
     
     // Pour l'affichage uniquement a cause du const
     const std::vector<Emplacement>& getEmplacements() const { return emplacements; }
-    const std::vector<std::unique_ptr<CarteAnimal>>& getCartesVisibles() const { return cartesVisibles; }
+    const std::vector<std::unique_ptr<CarteAnimal>>& getCartesAnimalVisibles() const { return cartesVisibles; }
 
     // Pour la modification
     std::vector<Emplacement>& getEmplacementsModifiables() { return emplacements; }

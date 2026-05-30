@@ -17,7 +17,7 @@ void testCartesVisibles() {
     Harmonies::Partie partie;
 
     // 1. Vérification initiale (Le plateau doit être vide de cartes)
-    assert(partie.getPlateauCentral().getCartesVisibles().empty());
+    assert(partie.getPlateauCentral().getCartesAnimalVisibles().empty());
     std::cout << "[OK] Au depart, aucune carte n'est visible sur le plateau.\n\n";
 
     // 2. Lancement de la partie (Remplissage automatique via demarrerPartie)
@@ -29,7 +29,7 @@ void testCartesVisibles() {
     auto& pioche = const_cast<Harmonies::PiocheAnimal&>(partie.getPiocheAnimal());
 
     // Vérification que l'on a bien 5 cartes
-    assert(pc.getCartesVisibles().size() == 5);
+    assert(pc.getCartesAnimalVisibles().size() == 5);
     std::cout << "[OK] Le plateau a bien pioche 5 cartes.\n\n";
 
     // AFFICHAGE 1 : État initial du plateau central
@@ -38,13 +38,13 @@ void testCartesVisibles() {
 
     // 3. Un joueur prend la 3ème carte (index 2)
     std::cout << "--- Action : Un joueur prend la carte a l'index 2 ---\n";
-    std::string nomCartePrise = pc.getCartesVisibles()[2]->getNom();
-    std::unique_ptr<Harmonies::CarteAnimal> carteJoueur = pc.prendreCarte(2);
+    std::string nomCartePrise = pc.getCartesAnimalVisibles()[2]->getNom();
+    std::unique_ptr<Harmonies::CarteAnimal> carteJoueur = pc.prendreCarteAnimal(2);
 
     // Vérifications après la prise
     assert(carteJoueur != nullptr);
     assert(carteJoueur->getNom() == nomCartePrise);
-    assert(pc.getCartesVisibles().size() == 4);
+    assert(pc.getCartesAnimalVisibles().size() == 4);
     std::cout << "[OK] Le joueur a recupere la carte : " << carteJoueur->getNom() << "\n";
     std::cout << "[OK] Il reste 4 cartes sur le plateau central.\n\n";
 
@@ -57,7 +57,7 @@ void testCartesVisibles() {
     partie.remplirCartesVisibles();
 
     // Vérification finale
-    assert(pc.getCartesVisibles().size() == 5);
+    assert(pc.getCartesAnimalVisibles().size() == 5);
     std::cout << "[OK] Le plateau est de nouveau complete a 5 cartes.\n\n";
 
     // AFFICHAGE 3 : État final avec la nouvelle carte à la fin
@@ -222,19 +222,16 @@ void testerDefausseFinDeTour() {
     auto& pc = const_cast<Harmonies::PlateauCentral&>(partie.getPlateauCentral());
     assert(!pc.getEmplacements()[0].estVide());
 
-    // Simulation de fin de tour : on vide/défausse le plateau central
-    std::vector<Harmonies::Jeton> defausse = pc.viderEmplacements();
+    // Simulation de fin de tour : on vide le plateau central
+    pc.viderEmplacements();
 
-    // Vérifications
-    std::cout << "Nombre de jetons recuperes dans la defausse : " << defausse.size() << std::endl;
-    assert(defausse.size() == 15); // On doit avoir récupéré les 15 jetons
     std::cout<<partie.getPlateauCentral()<<"\n";
 
     for (const auto& emp : pc.getEmplacements()) {
         assert(emp.estVide()); // Tous les emplacements doivent être clean
     }
 
-    std::cout << "=> VERIFICATION REUSSIE : Le plateau est vide et la defausse est creee !\n\n";
+    std::cout << "=> VERIFICATION REUSSIE : Le plateau est vide !\n\n";
 }
 
 void testerEmpilements() {
@@ -325,14 +322,267 @@ void testerVoisins() {
     std::cout << "=> TEST VOISINS TERMINE !\n\n";
 }
 
-int main() {
+void testerMotifsRotation() {
+    std::cout << "==================================================\n";
+    std::cout << "   TEST : VERIFICATION ET ROTATION DES MOTIFS     \n";
+    std::cout << "==================================================\n\n";
 
-     testClasseParClasse();
-    // testNParties(2);
-    //testerRemplissageEmplacements();
-    //testerEmpilements();
-    //testerPointsRiviereFaceA();
-    //testerVoisins();
+    Harmonies::PlateauPersonnel plateau('A');
+
+    // 1. Setup Carte Animal (Perroquet)
+    Harmonies::Motif motifPerroquet("Perroquet");
+    motifPerroquet.ajouterElement(0, 0, {{Harmonies::CouleurJeton::MARRON}, {Harmonies::CouleurJeton::VERT}})
+        .ajouterElement(-1, 0, {{Harmonies::CouleurJeton::BLEU}})
+        .ajouterElement(-1, -1, {{Harmonies::CouleurJeton::BLEU}});
+    Harmonies::CarteAnimal carteAnimal(1, "Perroquet", {4, 9, 14}, motifPerroquet);
+
+    // 2. Setup Carte Esprit (Lion)
+    Harmonies::Motif motifLion("Lion");
+    motifLion.ajouterElement(0, 0, {{Harmonies::CouleurJeton::JAUNE}})
+        .ajouterElement(1, 0, {{Harmonies::CouleurJeton::JAUNE}})
+        .ajouterElement(-1, 0, {{Harmonies::CouleurJeton::MARRON}, {Harmonies::CouleurJeton::VERT}});
+    Harmonies::CarteEsprit carteEsprit(101, "Esprit Lion", {2, 2, 10}, motifLion);
+
+    std::cout << "--- Cartes a tester ---\n";
+    std::cout << carteAnimal << "\n" << carteEsprit << "\n";
+
+    // On va placer un Perroquet oriente de base a (0,0)
+    plateau.getCase({0, 0}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::MARRON));
+    plateau.getCase({0, 0}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::VERT));
+    plateau.getCase({-1, 0}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::BLEU));
+    plateau.getCase({-1, -1}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::BLEU));
+
+    // On va placer un Lion en ligne (0,1), (1,1), (-1,1)
+    plateau.getCase({0, 1}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::JAUNE));
+    plateau.getCase({1, 1}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::JAUNE));
+    plateau.getCase({-1, 1}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::MARRON));
+    plateau.getCase({-1, 1}).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::VERT));
+
+    std::cout << "--- Plateau Apres Pose Jetons ---\n";
+    std::cout << plateau << "\n";
+
+    std::cout << "--- Verification Perroquet ---\n";
+    auto occPerroquet = carteAnimal.getMotif().trouverToutesOccurrences(plateau);
+    std::cout << "Le motif Perroquet est valide depuis " << occPerroquet.size() << " origine(s).\n";
+    for(auto c : occPerroquet) {
+        std::cout << " - Origine trouvee : (" << c.x << ", " << c.y << ")\n";
+    }
+
+    std::cout << "\n--- Verification Lion ---\n";
+    auto occLion = carteEsprit.getMotif().trouverToutesOccurrences(plateau);
+    std::cout << "Le motif Lion est valide depuis " << occLion.size() << " origine(s).\n";
+    for(auto c : occLion) {
+        std::cout << " - Origine trouvee : (" << c.x << ", " << c.y << ")\n";
+    }
+    std::cout << "==================================================\n\n";
+}
+
+void testerPerroquet(const Coordonnee& MV, const Coordonnee& B1, const Coordonnee& B2, Harmonies::Motif motifPerroquet){
+    Harmonies::PlateauPersonnel plateau('A');
+
+    // On va placer un Perroquet oriente de base a (0,0)
+    plateau.getCase(MV).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::MARRON));
+    plateau.getCase(MV).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::VERT));
+    plateau.getCase(B1).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::BLEU));
+    plateau.getCase(B2).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::BLEU));
+
+
+    std::cout << "--- Plateau  ---\n";
+    std::cout << plateau << "\n";
+
+    std::cout << "--- Verification Perroquet ---\n";
+    auto occPerroquet = motifPerroquet.trouverToutesOccurrences(plateau);
+    std::cout << "Le motif Perroquet est valide depuis " << occPerroquet.size() << " origine(s).\n";
+    for(auto c : occPerroquet) {
+        std::cout << " - Origine trouvee : (" << c.x << ", " << c.y << ")\n";
+    }
+
+    std::cout << "==================================================\n\n";
+}
+
+void testerMotifAnimal() {
+    std::cout << "==================================================\n";
+    std::cout << "   TEST : VERIFICATION ET ROTATION DES MOTIFS     \n";
+    std::cout << "==================================================\n\n";
+
+    std::cout << "==================================================\n";
+    std::cout << "                 DOIT ETRE VRAI    \n";
+    std::cout << "==================================================\n\n";
+
+    Harmonies::Motif motifPerroquet("Perroquet");
+    motifPerroquet.ajouterElement(0, 0, {{Harmonies::CouleurJeton::MARRON}, {Harmonies::CouleurJeton::VERT}})
+        .ajouterElement(-1, 0, {{Harmonies::CouleurJeton::BLEU}})
+        .ajouterElement(-1, -1, {{Harmonies::CouleurJeton::BLEU}});
+    Harmonies::CarteAnimal carteAnimal(1, "Perroquet", {4, 9, 14}, motifPerroquet);
+
+    std::cout << carteAnimal << "\n";
+
+    testerPerroquet({0,0}, {-1,0},{-1,-1}, motifPerroquet);
+    testerPerroquet({0,-2}, {-1,-2},{0,-1}, motifPerroquet);
+    testerPerroquet({1,0}, {1,1},{2,1}, motifPerroquet);
+    testerPerroquet({1,-1}, {2,0},{2,-1}, motifPerroquet);
+    testerPerroquet({-2,1}, {-2,0},{-1,1}, motifPerroquet);
+    testerPerroquet({-1,-1}, {-2,-2},{-1,-2}, motifPerroquet);
+
+    std::cout << "==================================================\n";
+    std::cout << "                 DOIT ETRE FAUX    \n";
+    std::cout << "==================================================\n\n";
+
+    testerPerroquet({1,-1}, {1,0},{2,-1}, motifPerroquet);
+    testerPerroquet({-2,1}, {-2,0},{0,1}, motifPerroquet);
+    testerPerroquet({-1,-1}, {0,-2},{-1,-2}, motifPerroquet);
+}
+
+void testerCoccinelle(const Coordonnee& J, const Coordonnee& V, Harmonies::Motif motifCoccinelle) {
+    Harmonies::PlateauPersonnel plateau('A');
+
+    try {
+        if(plateau.contientCase(J)) plateau.getCase(J).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::JAUNE));
+        if(plateau.contientCase(V)) plateau.getCase(V).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::VERT));
+    } catch(const HarmoniesException& e) {}
+
+    std::cout << "--- Plateau  ---\n";
+    std::cout << plateau << "\n";
+
+    std::cout << "--- Verification Coccinelle ---\n";
+    auto occ = motifCoccinelle.trouverToutesOccurrences(plateau);
+    std::cout << "Le motif Coccinelle est valide depuis " << occ.size() << " origine(s).\n";
+    for(auto c : occ) {
+        std::cout << " - Origine trouvee : (" << c.x << ", " << c.y << ")\n";
+    }
+
+    std::cout << "==================================================\n\n";
+}
+
+void testerMotifCoccinelle() {
+    std::cout << "==================================================\n";
+    std::cout << "   TEST : VERIFICATION MOTIF COCCINELLE (ANIMAL)  \n";
+    std::cout << "==================================================\n\n";
+
+    Harmonies::Motif motifCoccinelle("Coccinelle");
+    motifCoccinelle.ajouterElement(0, 0, {{Harmonies::CouleurJeton::JAUNE}})
+        .ajouterElement(-1, 0, {{Harmonies::CouleurJeton::VERT}});
+
+    std::cout << "==================================================\n";
+    std::cout << "                 DOIT ETRE VRAI    \n";
+    std::cout << "==================================================\n\n";
+
+    testerCoccinelle({0,0}, {1,0}, motifCoccinelle); // Adjacent 
+    testerCoccinelle({1,1}, {0,1}, motifCoccinelle); // Adjacent
+    testerCoccinelle({-2,-1}, {-1,-1}, motifCoccinelle); // Adjacent 
+
+    std::cout << "==================================================\n";
+    std::cout << "                 DOIT ETRE FAUX    \n";
+    std::cout << "==================================================\n\n";
+
+    testerCoccinelle({0,0}, {2,2}, motifCoccinelle); // Trop loin
+    testerCoccinelle({-1,1}, {1,-1}, motifCoccinelle); // Trop loin
+}
+
+void testerLion(const Coordonnee& J1, const Coordonnee& J2, const Coordonnee& MV, Harmonies::Motif motifLion) {
+    Harmonies::PlateauPersonnel plateau('A');
+
+    try {
+        if(plateau.contientCase(J1)) plateau.getCase(J1).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::JAUNE));
+        if(plateau.contientCase(J2)) plateau.getCase(J2).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::JAUNE));
+        if(plateau.contientCase(MV)) {
+            plateau.getCase(MV).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::MARRON));
+            plateau.getCase(MV).ajouterJeton(Harmonies::Jeton(Harmonies::CouleurJeton::VERT));
+        }
+    } catch(const HarmoniesException& e) {}
+
+    std::cout << "--- Plateau  ---\n";
+    std::cout << plateau << "\n";
+
+    std::cout << "--- Verification Lion ---\n";
+    auto occ = motifLion.trouverToutesOccurrences(plateau);
+    std::cout << "Le motif Lion est valide depuis " << occ.size() << " origine(s).\n";
+    for(auto c : occ) {
+        std::cout << " - Origine trouvee : (" << c.x << ", " << c.y << ")\n";
+    }
+
+    std::cout << "==================================================\n\n";
+}
+
+void testerMotifLion() {
+    std::cout << "==================================================\n";
+    std::cout << "   TEST : VERIFICATION MOTIF LION (ESPRIT)        \n";
+    std::cout << "==================================================\n\n";
+
+    Harmonies::Motif motifLion("Lion");
+    motifLion.ajouterElement(0, 0, {{Harmonies::CouleurJeton::JAUNE}})
+        .ajouterElement(1, 0, {{Harmonies::CouleurJeton::JAUNE}})
+        .ajouterElement(-1, 0, {{Harmonies::CouleurJeton::MARRON}, {Harmonies::CouleurJeton::VERT}});
+
+    std::cout << "==================================================\n";
+    std::cout << "                 DOIT ETRE VRAI    \n";
+    std::cout << "==================================================\n\n";
+
+    testerLion({0,0}, {1,0}, {-1,0}, motifLion); // Ligne droite
+    testerLion({0,1}, {1,1}, {-1,1}, motifLion); // Ligne droite décalée
+    testerLion({0,0}, {0,-1}, {0,1}, motifLion); // Ligne droite verticale (rotation)
+
+    std::cout << "==================================================\n";
+    std::cout << "                 DOIT ETRE FAUX    \n";
+    std::cout << "==================================================\n\n";
+
+    testerLion({0,0}, {1,0}, {0,1}, motifLion); // Forme de V
+    testerLion({0,0}, {2,2}, {-1,0}, motifLion); // Déconnecté
+}
+
+void testerOrchestration() {
+    std::cout << "==================================================\n";
+    std::cout << "   TEST : ORCHESTRATION DU TOUR PAR LA PARTIE     \n";
+    std::cout << "==================================================\n\n";
+
+    Harmonies::Partie partie;
+    partie.demarrerPartie();
+
+    std::cout << "--- Avant la pioche ---\n";
+    std::cout << "Nombre de cartes visibles : " << partie.getPlateauCentral().getCartesAnimalVisibles().size() << "\n";
+    std::cout << "Joueur actif : " << partie.getJoueurActif().getNom() << "\n";
+    std::cout << "Nombre de cartes du joueur actif : " << partie.getJoueurActif().getCartesAnimalActives().size() << "\n\n";
+
+    std::cout << partie << "\n\n";
+
+    int index = 5;
+    // Simuler le choix de la 3eme carte visible (index 2)
+    std::cout << "--- Le joueur actif pioche la carte a l'index " << index << " ---\n";
+    bool success = partie.piocherCarteAnimalJoueurActif(2);
+    
+    std::cout << "Succes de la pioche : " << (success ? "OUI" : "NON") << "\n";
+    std::cout << "Nombre de cartes visibles restantes : " << partie.getPlateauCentral().getCartesAnimalVisibles().size() << "\n";
+    std::cout << "Nombre de cartes du joueur actif : " << partie.getJoueurActif().getCartesAnimalActives().size() << "\n\n";
+
+    std::cout << partie << "\n\n";
+
+    // Simuler le changement de tour
+    std::cout << "--- Fin de tour du joueur actif ---\n";
+    partie.tourSuivant();
+    std::cout << "Nouveau joueur actif : " << partie.getJoueurActif().getNom() << "\n";
+    std::cout << "Nombre de cartes de ce nouveau joueur : " << partie.getJoueurActif().getCartesAnimalActives().size() << "\n\n";
+
+    std::cout << partie << "\n\n";
+
+    std::cout << "==================================================\n\n";
+}
+
+int main() {
+    try {
+        // testClasseParClasse();
+        // testNParties(2);
+        // testerRemplissageEmplacements();
+        // testerEmpilements();
+        // testerPointsRiviereFaceA();
+        // testerVoisins();
+        // testerMotifsRotation();
+        // testerMotifAnimal();
+        // testerMotifCoccinelle();
+        // testerMotifLion();
+        testerOrchestration();
+    } catch (const HarmoniesException& e) {
+        std::cout << e.getInfo() << "\n";
+    }
 
     return 0;
 }

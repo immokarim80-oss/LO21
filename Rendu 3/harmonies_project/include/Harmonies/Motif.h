@@ -45,6 +45,7 @@ public:
 
     Motif& ajouterElement(int dx, int dy, const std::vector<std::vector<CouleurJeton>>& empilement);
     bool estPresent(const PlateauPersonnel& p, const Coordonnee& origine) const;
+    std::vector<Coordonnee> trouverToutesOccurrences(const PlateauPersonnel& p) const;
     const std::vector<ElementMotif>& getElements() const { return elements; }
 };
 

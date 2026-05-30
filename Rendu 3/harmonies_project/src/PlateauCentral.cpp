@@ -12,11 +12,11 @@ PlateauCentral::PlateauCentral(size_t nbJoueurs) {
     emplacements = std::vector<Emplacement>(nbEmplacements);
 }
 
-void PlateauCentral::ajouterCarte(std::unique_ptr<CarteAnimal> c) {
+void PlateauCentral::ajouterCarteAnimal(std::unique_ptr<CarteAnimal> c) {
     cartesVisibles.push_back(std::move(c));
 }
 
-std::unique_ptr<CarteAnimal> PlateauCentral::prendreCarte(int index) {
+std::unique_ptr<CarteAnimal> PlateauCentral::prendreCarteAnimal(int index) {
     // Si il n'y a plus de carte renvoyer nullptr
     if (index < 0 || index >= static_cast<int>(cartesVisibles.size())) return nullptr;
 
@@ -30,15 +30,12 @@ std::unique_ptr<CarteAnimal> PlateauCentral::prendreCarte(int index) {
     return c;
 }
 
-std::vector<Jeton> PlateauCentral::viderEmplacements() {
-    std::vector<Jeton> result;
+void PlateauCentral::viderEmplacements() {
     for (auto& emp : emplacements) {
         if (!emp.estVide()) {
-            std::vector<Jeton> jetonsVides = emp.vider();
-            result.insert(result.end(), jetonsVides.begin(), jetonsVides.end());
+            emp.vider();
         }
     }
-    return result;
 }
 
 std::ostream& operator<<(std::ostream& os, const PlateauCentral& pc) {
@@ -46,10 +43,10 @@ std::ostream& operator<<(std::ostream& os, const PlateauCentral& pc) {
     for (const auto& emp : pc.getEmplacements()) {
         os << emp << " ";
     }
-    os << "\n";
-    if (!pc.getCartesVisibles().empty()) {
-        os << "Cartes Visibles:\n";
-        for (const auto& c : pc.getCartesVisibles()) {
+    os << "\n\n";
+    if (!pc.getCartesAnimalVisibles().empty()) {
+        os << "Cartes Animal Visibles:\n\n";
+        for (const auto& c : pc.getCartesAnimalVisibles()) {
             os << *c << "\n";
         }
     }

@@ -10,8 +10,75 @@ Motif& Motif::ajouterElement(int dx, int dy, const std::vector<std::vector<Coule
 }
 
 bool Motif::estPresent(const PlateauPersonnel& p, const Coordonnee& origine) const {
-    // TODO: Implementation logic
+    for (int rot = 0; rot < 6; ++rot) {
+        bool match = true;
+        for (const auto& elem : elements) {
+            int dx = elem.getDx();
+            int dy = elem.getDy();
+            
+            // Appliquer la rotation 'rot' fois (horaire: x' = y, y' = y - x)
+            for (int r = 0; r < rot; ++r) {
+                int temp_dx = dy;
+                int temp_dy = dy - dx;
+                dx = temp_dx;
+                dy = temp_dy;
+            }
+            
+            Coordonnee cible = {origine.x + dx, origine.y + dy};
+            
+            if (!p.contientCase(cible)) {
+                match = false;
+                break;
+            }
+            
+            const Case& c = p.getCase(cible);
+            const auto& jetons = c.getJetons();
+            const auto& empilementRequis = elem.getEmpilementRequis();
+            
+            if (jetons.size() != empilementRequis.size()) {
+                match = false;
+                break;
+            }
+            
+            bool stackMatch = true;
+            for (size_t i = 0; i < jetons.size(); ++i) {
+                CouleurJeton couleurCourante = jetons[i].getCouleur();
+                const auto& couleursPermises = empilementRequis[i];
+                
+                bool trouve = false;
+                for (CouleurJeton cp : couleursPermises) {
+                    if (cp == couleurCourante) {
+                        trouve = true;
+                        break;
+                    }
+                }
+                if (!trouve) {
+                    stackMatch = false;
+                    break;
+                }
+            }
+            
+            if (!stackMatch) {
+                match = false;
+                break;
+            }
+        }
+        
+        if (match) {
+            return true;
+        }
+    }
     return false;
+}
+
+std::vector<Coordonnee> Motif::trouverToutesOccurrences(const PlateauPersonnel& p) const {
+    std::vector<Coordonnee> resultats;
+    for (const auto& pair : p.getGrille()) {
+        if (estPresent(p, pair.first)) {
+            resultats.push_back(pair.first);
+        }
+    }
+    return resultats;
 }
 
 std::ostream& operator<<(std::ostream& os, const Motif& m) {

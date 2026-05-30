@@ -7,17 +7,35 @@ Joueur::Joueur(const std::string& n, char face)
     : nom(n), scoreTotal(0), plateau(face), carteEsprit(nullptr) 
 {}
 
-void Joueur::jouerTour(PlateauCentral& plateauC) {
-    // TODO: Implementation
+
+bool Joueur::ajouterCarteAnimal(std::unique_ptr<CarteAnimal> carte) {
+    if (peutPrendreCarteAnimal()) {
+        cartesAnimalActives.push_back(std::move(carte));
+        return true;
+    }
+    return false;
+}
+
+void Joueur::defausserCarteAnimal(int index) {
+    if (index >= 0 && index < static_cast<int>(cartesAnimalActives.size())) {
+        cartesAnimalDefaussees.push_back(std::move(cartesAnimalActives[index]));
+        cartesAnimalActives.erase(cartesAnimalActives.begin() + index);
+    }
 }
 
 std::ostream& operator<<(std::ostream& os, const Joueur& j) {
     os << "=== JOUEUR : " << j.getNom() << " ===\n";
     os << "Score: " << j.getScore() << "\n";
     os << "Plateau Personnel:\n" << j.getPlateau() << "\n";
-    if (!j.getCartesAnimal().empty()) {
-        os << "Cartes Animal:\n";
-        for (const auto& c : j.getCartesAnimal()) {
+    if (!j.getCartesAnimalActives().empty()) {
+        os << "Cartes Animal Actives:\n";
+        for (const auto& c : j.getCartesAnimalActives()) {
+            os << *c << "\n";
+        }
+    }
+    if (!j.getCartesAnimalSauvegardees().empty()) {
+        os << "Cartes Animal Sauvegardees (Completees):\n";
+        for (const auto& c : j.getCartesAnimalSauvegardees()) {
             os << *c << "\n";
         }
     }

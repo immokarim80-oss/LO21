@@ -20,6 +20,7 @@ private:
     PiocheAnimal piocheAnimal;
     PiocheEsprit piocheEsprit;
     PlateauCentral plateauCentral;
+    bool aJoueJetons = false;
 
 public:
     Partie();
@@ -34,12 +35,22 @@ public:
     void remplirCartesVisibles();
     bool verifierFinPartie() const;
     void calculerScores() const;
+    
+    // Actions du tour
+    bool placerCubeAnimalJoueurActif(int indexCarteActive, Coordonnee cible);
+    bool prendreEtPoserJetonsJoueurActif(int indexEmplacement, std::vector<Coordonnee> cibles);
+    bool terminerTour();
 
     Sac& getSac(){ return sac; }
     const std::vector<Joueur>& getJoueurs() const { return joueurs; }
+    int getIndexJoueurActif() const { return indexJoueurActif; }
+    Joueur& getJoueurActif() { return joueurs[indexJoueurActif]; }
+
     const PlateauCentral& getPlateauCentral() const { return plateauCentral; }
     const PiocheAnimal& getPiocheAnimal() const { return piocheAnimal; }
     const PiocheEsprit& getPiocheEsprit() const { return piocheEsprit; }
+    
+    bool piocherCarteAnimalJoueurActif(int indexCarte);
 };
 
 std::ostream& operator<<(std::ostream& os, const Partie& p);

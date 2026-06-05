@@ -1,0 +1,11 @@
+# Ignorer les dossiers de compilation
+/bin/
+/build/
+
+# Ignorer les fichiers objets et exécutables
+*.o
+*.exe
+*.out
+.qtcreator
+
+/contexte/

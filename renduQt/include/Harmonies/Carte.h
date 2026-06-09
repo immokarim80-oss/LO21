@@ -74,25 +74,22 @@ public:
 };
 
 // ==========================================
-// CARTE ESPRIT
+// CARTE ESPRIT (ABSTRAITE)
 // ==========================================
 class CarteEsprit : public Carte {
 private:
     // ££££££ SAUVEGARDE ££££££
-    friend class Sauvegarde;
-    // ££££££ SAUVEGARDE ££££££
-    std::vector<Motif> motifs;
+    friend class Sauvegarde; //REFAIRE LA SAUVEGARDE CAR ERREUR DE VERSION
+protected:
     bool cubePlace;
 
 public:
-    CarteEsprit(int idCard, const std::string& n, const std::vector<int>& paliers, const Motif& mExige, const std::vector<Motif>& mExtras = {}) 
-        : Carte(idCard, n, paliers, mExige), motifs(mExtras), cubePlace(false) {}
-    
-    ~CarteEsprit() override = default;
+    // On passe directement "paliers" à la classe parente Carte
 
-    int calculerPoints(const PlateauPersonnel& p) const override;
-    CarteEsprit& ajouterMotif(const Motif& m) { motifs.push_back(m); return *this; }
-    const std::vector<Motif>& getMotifs() const { return motifs; }
+    CarteEsprit(int idCard, const std::string& n, const std::vector<int>& paliers, const Motif& mExige)
+        : Carte(idCard, n, paliers, mExige), cubePlace(false) {}
+
+    virtual ~CarteEsprit() = default;
 
     bool peutPlacerCube() const override { return !cubePlace; }
     void placerCube() override { cubePlace = true; }
@@ -102,8 +99,44 @@ public:
     const std::vector<int>& getPaliers() const { return paliersDePoints; }
 
     void afficher(std::ostream& os) const override;
+
+    // Reste abstraite car les filles définiront comment compter
+
+    virtual int calculerPoints(const PlateauPersonnel& p) const override = 0;
+};
+// ==========================================
+// CARTE QUANTITE (Ex: Biche, Hibou, Tortue)
+// ==========================================
+class CarteQuantite : public CarteEsprit {
+private:
+    // Permet d'accepter plusieurs empilements valides (ex: [MARRON, VERT] ou [MARRON, MARRON, VERT])
+    std::vector<std::vector<CouleurJeton>> empilementsCibles;
+
+public:
+    CarteQuantite(int idCard, const std::string& n, const Motif& mExige,
+                  const std::vector<std::vector<CouleurJeton>>& empilements,
+                  const std::vector<int>& paliers)
+        : CarteEsprit(idCard, n, paliers, mExige), empilementsCibles(empilements) {}
+
+    int calculerPoints(const PlateauPersonnel& p) const override;
 };
 
+// ==========================================
+// CARTE PAYSAGE (Ex: Lion, Papillon)
+// ==========================================
+class CartePaysage : public CarteEsprit {
+private:
+    std::vector<std::vector<CouleurJeton>> empilementsCibles;
+
+public:
+
+    CartePaysage(int idCard, const std::string& n, const Motif& mExige,
+                 const std::vector<std::vector<CouleurJeton>>& empilements,
+                 const std::vector<int>& paliers)
+        : CarteEsprit(idCard, n, paliers, mExige), empilementsCibles(empilements) {}
+
+    int calculerPoints(const PlateauPersonnel& p) const override;
+};
 } // namespace Harmonies
 
 #endif // HARMONIES_CARTE_HPP

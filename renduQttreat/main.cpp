@@ -240,14 +240,9 @@ void lancerBoucleConsole(Harmonies::Partie* partie, bool peutActiverTriche) {
 
     bool partieFinie = false;
     while (!partieFinie) {
-        if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE && partie->getIndexJoueurActif() != 0) {
-            cout << "\n======= La fin de partie a été déclenchée mais il faut encore finir le tour de table ============\n\n";
-            break;
-        }
-
-        if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE && partie->getIndexJoueurActif() == 0) {
+        if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
             cout << "\n=======================================================\n";
-            cout << "        FIN DE LA PARTIE (Dernier tour terminé) !\n";
+            cout << "              FIN DE LA PARTIE !\n";
             cout << "=======================================================\n";
             
             switch(partie->verifierFinPartie()) {
@@ -306,16 +301,40 @@ void lancerBoucleConsole(Harmonies::Partie* partie, bool peutActiverTriche) {
             }
             cout << "========================================\n\n";
 
+            if (partie->estModeSolo()) {
+                int soleils = partie->calculerScoreSoleil();
+                const Harmonies::Joueur& j = partie->getJoueurs()[0];
+                const Harmonies::CarteEsprit* esprit = j.getCarteEsprit();
+                char face = j.getPlateau().getFacePlateau();
+
+                cout << "========================================\n";
+                cout << "        SCORE SOLEIL (Mode Solo)        \n";
+                cout << "========================================\n";
+                cout << "Points : " << j.getScore() << "\n";
+                cout << "Bonus face    : " << ((face=='A'||face=='a') ? "+1 (Face A)" : "+0 (Face B)") << "\n";
+                if (!esprit)
+                    cout << "Bonus esprit  : +2 (sans carte Esprit)\n";
+                else if (dynamic_cast<const Harmonies::CartePaysage*>(esprit))
+                    cout << "Bonus esprit  : +1 (carte Paysage)\n";
+                else
+                    cout << "Bonus esprit  : +0 (carte Quantité)\n";
+                cout << "=> Score final : " << soleils << " soleil(s)\n";
+                cout << "========================================\n\n";
+            }
+
             break;
         }
 
         cout << "\n" << *partie << "\n";
         cout << "=== TOUR DE " << partie->getJoueurActif().getNom() << " ===\n";
         if (triche) cout << "0. [TRICHE] Poser un jeton sur mesure\n";
-        cout << "1. Piocher une Carte Animal\n";
+        if (!partie->estModeSolo() || !partie->aDejaDefausseCarteCentrale())
+            cout << "1. Piocher une Carte Animal\n";
         cout << "2. Prendre et poser 3 Jetons\n";
         if (partie->getModeEspritActif()) cout << "3. Placer un Cube (Animal ou Esprit)\n"; else cout << "3. Placer un Cube Animal\n";
         cout << "4. Terminer le tour\n";
+        if (partie->estModeSolo() && !partie->aDejaDefausseCarteCentrale() && !partie->aDejaPiocheCarte())
+            cout << "6. [SOLO] Défausser une carte du plateau central (exclusif avec piocher)\n";
         cout << "5. Quitter le jeu\n";
         cout << "Choix : ";
         
@@ -506,6 +525,33 @@ void lancerBoucleConsole(Harmonies::Partie* partie, bool peutActiverTriche) {
                     } else {
                         cout << "Choix invalide.\n";
                         this_thread::sleep_for(chrono::seconds(2));
+                    }
+                }
+            }
+            else if (choix == 6 && partie->estModeSolo()) {
+                if (partie->aDejaDefausseCarteCentrale()) {
+                    cout << "Vous avez déjà défaussé une carte ce tour.\n";
+                    this_thread::sleep_for(chrono::seconds(2));
+                } else {
+                    const auto& visibles = partie->getPlateauCentral().getCartesAnimalVisibles();
+                    if (visibles.empty()) {
+                        cout << "Aucune carte visible sur le plateau central.\n";
+                        this_thread::sleep_for(chrono::seconds(2));
+                    } else {
+                        cout << "\n--- Cartes Animal Visibles ---\n";
+                        for (size_t i = 0; i < visibles.size(); ++i) {
+                            cout << "[" << i+1 << "] " << *(visibles[i]) << "\n";
+                        }
+                        cout << "Quelle carte défausser (1 à " << visibles.size() << ") ? ";
+                        int indexCarte;
+                        cin >> indexCarte;
+                        if (partie->defausserCarteAnimalCentrale(indexCarte - 1)) {
+                            cout << "Carte défaussée et remplacée avec succès !\n";
+                            this_thread::sleep_for(chrono::seconds(1));
+                        } else {
+                            cout << "Erreur : action refusée.\n";
+                            this_thread::sleep_for(chrono::seconds(2));
+                        }
                     }
                 }
             }

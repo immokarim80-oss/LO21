@@ -13,7 +13,8 @@ enum class ModeSelection {
     JETON_MAIN,          // Un jeton de la main est sélectionné -> attente clic case
     CARTE_JOUEUR,        // Une carte animal active du joueur est sélectionnée -> attente clic case
     CARTE_ESPRIT,        // La carte esprit du joueur est sélectionnée -> attente clic case
-    JETON_TRICHE         // Mode debug : un jeton infini est sélectionné
+    JETON_TRICHE,        // Mode debug : un jeton infini est sélectionné
+    DEFAUSSE_CENTRALE    // Solo : sélectionner une carte centrale à défausser et remplacer
 };
 
 class ControleurGraphique : public QObject {
@@ -48,6 +49,7 @@ public slots:
     // Slots des boutons HUD
     void onTerminerTour();
     void onQuitter();
+    void onDefausseCentraleDemandee();
 
 signals:
     void miseAJourDemandee();            // Demande à redessiner tout (ex: update)

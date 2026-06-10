@@ -34,6 +34,8 @@ private:
     QPushButton* btnRejouer;
     QPushButton* btnQuitter;
 
+    QPushButton* btnDefausserCarte;
+
     QPushButton* btnSauvegarder;
     QPushButton* btnCharger;
 

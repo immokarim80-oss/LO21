@@ -85,6 +85,11 @@ void FenetrePrincipale::creerHUD() {
     btnRejouer->setObjectName("btnRejouer");
     btnRejouer->setCursor(Qt::PointingHandCursor);
 
+    btnDefausserCarte = new QPushButton("Défausser carte", panneauHUD);
+    btnDefausserCarte->setObjectName("btnDefausserCarte");
+    btnDefausserCarte->setCursor(Qt::PointingHandCursor);
+    btnDefausserCarte->setVisible(partie->estModeSolo());
+
     // ££££££ SAUVEGARDE ££££££
     btnSauvegarder = new QPushButton("Sauvegarder", panneauHUD);
     btnSauvegarder->setObjectName("btnSauvegarder");
@@ -102,6 +107,7 @@ void FenetrePrincipale::creerHUD() {
     layoutHUD->addSpacing(5);
     layoutHUD->addWidget(labelMessage);
     layoutHUD->addSpacing(10);
+    layoutHUD->addWidget(btnDefausserCarte);
     layoutHUD->addWidget(btnTerminerTour);
 
     QHBoxLayout* layoutRejouer = new QHBoxLayout();
@@ -157,6 +163,7 @@ void FenetrePrincipale::creerHUD() {
         QPushButton#btnRejouer,
         QPushButton#btnQuitter,
         QPushButton#btnPiocherCarte,
+        QPushButton#btnDefausserCarte,
         QPushButton#btnSauvegarder,
         QPushButton#btnCharger {
             background: rgba(255, 252, 245, 220);
@@ -174,6 +181,7 @@ void FenetrePrincipale::creerHUD() {
         QPushButton#btnRejouer:hover,
         QPushButton#btnQuitter:hover,
         QPushButton#btnPiocherCarte:hover,
+        QPushButton#btnDefausserCarte:hover,
         QPushButton#btnSauvegarder:hover,
         QPushButton#btnCharger:hover {
             background: #5c4033;
@@ -198,6 +206,7 @@ void FenetrePrincipale::connecterSignaux() {
     connect(controleur, &ControleurGraphique::quitterDemande, this, &FenetrePrincipale::onQuitterDemande);
 
     connect(btnTerminerTour, &QPushButton::clicked, controleur, &ControleurGraphique::onTerminerTour);
+    connect(btnDefausserCarte, &QPushButton::clicked, controleur, &ControleurGraphique::onDefausseCentraleDemandee);
     connect(btnNouvellePartie, &QPushButton::clicked, this, &FenetrePrincipale::onNouvellePartieDemande);
     connect(btnRejouer, &QPushButton::clicked, this, &FenetrePrincipale::onRejouerDemande);
     connect(btnQuitter, &QPushButton::clicked, controleur, &ControleurGraphique::onQuitter);
@@ -223,7 +232,76 @@ void FenetrePrincipale::onJoueurActifChange(const QString& nom) {
 
 void FenetrePrincipale::onPartieTerminee() {
     btnTerminerTour->setEnabled(false);
-    labelJoueurActif->setText("Partie Terminée");
+    labelJoueurActif->setText("Partie Terminée !");
+
+    // Raison de la fin
+    QString raison;
+    if (partie->verifierFinPartie() == Harmonies::RaisonFinPartie::PLUS_DE_JETONS) {
+        raison = "Le sac de jetons est épuisé.";
+    } else {
+        raison = "Un joueur a 2 cases libres ou moins sur son plateau.";
+    }
+
+    // Construction du message scores + gagnant
+    const auto& joueurs = partie->getJoueurs();
+    int scoreMax = -1;
+    bool egalite = false;
+    const Harmonies::Joueur* gagnant = nullptr;
+
+    QString scores;
+    for (const auto& j : joueurs) {
+        scores += QString("• %1 : %2 pts\n")
+            .arg(QString::fromStdString(j.getNom()))
+            .arg(j.getScore());
+        if (j.getScore() > scoreMax) {
+            scoreMax = j.getScore();
+            gagnant = &j;
+            egalite = false;
+        } else if (j.getScore() == scoreMax) {
+            egalite = true;
+        }
+    }
+
+    QString conclusion;
+    if (joueurs.size() > 1) {
+        if (egalite) {
+            conclusion = "Égalité !";
+        } else if (gagnant) {
+            conclusion = QString("Gagnant : %1 avec %2 pts !")
+                .arg(QString::fromStdString(gagnant->getNom()))
+                .arg(scoreMax);
+        }
+    }
+
+    QString scoreSoleil;
+    if (partie->estModeSolo()) {
+        int soleils = partie->calculerScoreSoleil();
+        const Joueur& j = partie->getJoueurs()[0];
+        QString bonusFace  = (j.getPlateau().getFacePlateau() == 'A' || j.getPlateau().getFacePlateau() == 'a')
+                             ? "+1 (Face A)" : "+0 (Face B)";
+        QString bonusEsprit;
+        const auto* esprit = j.getCarteEsprit();
+        if (!esprit)                                            bonusEsprit = "+2 (sans carte Esprit)";
+        else if (dynamic_cast<const Harmonies::CartePaysage*>(esprit)) bonusEsprit = "+1 (carte Paysage)";
+        else                                                    bonusEsprit = "+0 (carte Quantité)";
+
+        scoreSoleil = QString("\n--- Score Soleil (Solo) ---\n"
+                              "Points : %1  →  %2 soleil(s) de base\n"
+                              "Bonus face    : %3\n"
+                              "Bonus esprit  : %4\n"
+                              "Total : %5 soleil(s)")
+            .arg(j.getScore()).arg(soleils -
+                ((j.getPlateau().getFacePlateau()=='A'||j.getPlateau().getFacePlateau()=='a') ? 1 : 0) -
+                (!esprit ? 2 : (dynamic_cast<const Harmonies::CartePaysage*>(esprit) ? 1 : 0)))
+            .arg(bonusFace).arg(bonusEsprit).arg(soleils);
+    }
+
+    QString message = QString("Fin de partie — %1\n\nScores :\n%2\n%3%4")
+        .arg(raison).arg(scores).arg(conclusion).arg(scoreSoleil);
+
+    labelMessage->setText(message);
+    actualiserHUD();
+    QMessageBox::information(this, "Fin de partie", message);
 }
 
 void FenetrePrincipale::onQuitterDemande() {
@@ -248,6 +326,19 @@ void FenetrePrincipale::resizeEvent(QResizeEvent* event) {
 }
 
 void FenetrePrincipale::actualiserHUD() {
+    // En fin de partie, bloquer toutes les actions et ne pas recalculer les instructions
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        labelInstructions->setText("La partie est terminée.");
+        btnTerminerTour->setEnabled(false);
+        btnDefausserCarte->setEnabled(false);
+        if (panneauHUD) {
+            panneauHUD->adjustSize();
+            int padding = 20;
+            panneauHUD->move(width() - panneauHUD->width() - padding, height() - panneauHUD->height() - padding);
+        }
+        return;
+    }
+
     auto& joueurActif = partie->getJoueurActif();
 
     if (joueurActif.getChoixEspritsInitiaux().size() > 0) {
@@ -260,8 +351,23 @@ void FenetrePrincipale::actualiserHUD() {
 
         QString texteInstructions = "Actions possibles :\n";
         
+        if (partie->estModeSolo()) {
+            bool peutDefausser = !partie->aDejaDefausseCarteCentrale() && !partie->aDejaPiocheCarte();
+            btnDefausserCarte->setEnabled(peutDefausser);
+            if (peutDefausser) {
+                texteInstructions += "- Défausser 1 carte centrale  ┐ (exclusif)\n";
+            }
+        }
+
         if (!partie->aDejaPiocheCarte()) {
-            texteInstructions += "- Piocher 1 carte Animal (optionnel)\n";
+            bool peutPiocher = !partie->estModeSolo() || !partie->aDejaDefausseCarteCentrale();
+            if (peutPiocher) {
+                if (partie->estModeSolo()) {
+                    texteInstructions += "- Piocher 1 carte Animal      ┘ (exclusif)\n";
+                } else {
+                    texteInstructions += "- Piocher 1 carte Animal (optionnel)\n";
+                }
+            }
         }
 
         if (!aChoisiEmplacement) {

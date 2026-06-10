@@ -63,7 +63,7 @@ static std::map<int, std::unique_ptr<CarteEsprit>> buildDictEsprit() {
     return dict;
 }
 
-// Extraire une carte animal et restaurer son état via méthode publique
+// Extraire une carte animal et restaurer son etat viaméthode publique
 static std::unique_ptr<CarteAnimal> prendreAnimal(
     std::map<int, std::unique_ptr<CarteAnimal>>& dict, int id, int cubesPlaces)
 {
@@ -90,11 +90,7 @@ static std::unique_ptr<CarteEsprit> prendreEsprit(
     return carte;
 }
 
-// ═══════════════════════════════════════════════════
-//   SAUVEGARDER
-//   Accès aux membres privés autorisé ici car
-//   Sauvegarde est friend de toutes les classes concernées
-// ═══════════════════════════════════════════════════
+
 
 void Sauvegarde::sauvegarder(const Partie& p, const std::string& chemin) {
     json j;
@@ -187,11 +183,6 @@ void Sauvegarde::sauvegarder(const Partie& p, const std::string& chemin) {
     f << j.dump(2);
 }
 
-// ═══════════════════════════════════════════════════
-//   CHARGER
-//   Accès aux membres privés autorisé ici car
-//   Sauvegarde est friend de toutes les classes concernées
-// ═══════════════════════════════════════════════════
 
 std::unique_ptr<Partie> Sauvegarde::charger(const std::string& chemin) {
     std::ifstream f(chemin);
@@ -309,4 +300,3 @@ std::unique_ptr<Partie> Sauvegarde::charger(const std::string& chemin) {
 }
 
 } // namespace Harmonies
-/

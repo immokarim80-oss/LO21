@@ -34,6 +34,10 @@ void ControleurGraphique::verifierEtatFinDeTour() {
 }
 
 void ControleurGraphique::onCasePlateauJoueurCliquee(Harmonies::Joueur* joueur, Harmonies::Coordonnee coord) {
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        emit messageInfoChange("La partie est terminée. Aucune action n'est plus possible.");
+        return;
+    }
     // Si c'est pas le joueur actif, on ignore
     if (joueur != &partie->getJoueurActif()) {
         emit messageInfoChange("Ce n'est pas le tour de ce joueur.");
@@ -122,6 +126,10 @@ void ControleurGraphique::onCasePlateauJoueurCliquee(Harmonies::Joueur* joueur, 
 }
 
 void ControleurGraphique::onCarteJoueurCliquee(Harmonies::Joueur* joueur, Harmonies::Carte* carte) {
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        emit messageInfoChange("La partie est terminée. Aucune action n'est plus possible.");
+        return;
+    }
     if (joueur != &partie->getJoueurActif()) {
         emit messageInfoChange("Ce n'est pas le tour de ce joueur.");
         return;
@@ -158,6 +166,10 @@ void ControleurGraphique::onCarteJoueurCliquee(Harmonies::Joueur* joueur, Harmon
 }
 
 void ControleurGraphique::onEmplacementPlateauCentralClique(size_t index) {
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        emit messageInfoChange("La partie est terminée. Aucune action n'est plus possible.");
+        return;
+    }
     if (partie->getJoueurActif().getChoixEspritsInitiaux().size() > 0) {
         emit messageInfoChange("Vous devez d'abord choisir votre carte Esprit initiale ! Cliquez sur l'une des deux cartes au-dessus de votre plateau.");
         return;
@@ -186,6 +198,10 @@ void ControleurGraphique::onEmplacementPlateauCentralClique(size_t index) {
 }
 
 void ControleurGraphique::onCarteCentraleCliquee(Harmonies::Carte* carte) {
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        emit messageInfoChange("La partie est terminée. Aucune action n'est plus possible.");
+        return;
+    }
     if (partie->getJoueurActif().getChoixEspritsInitiaux().size() > 0) {
         emit messageInfoChange("Vous devez d'abord choisir votre carte Esprit initiale ! Cliquez sur l'une des deux cartes au-dessus de votre plateau.");
         return;
@@ -196,15 +212,31 @@ void ControleurGraphique::onCarteCentraleCliquee(Harmonies::Carte* carte) {
         int index = -1;
         for (size_t i = 0; i < visibles.size(); ++i) {
             if (visibles[i].get() == carte) {
-                index = static_cast<int>(i) + 1; // piocherCarteAnimalJoueurActif attend un index 1..5
+                index = static_cast<int>(i);
                 break;
             }
         }
+        if (index == -1) return;
 
-        if (index != -1) {
-            if (partie->piocherCarteAnimalJoueurActif(index)) {
-                emit messageInfoChange("Carte animale piochée !");
+        // Mode défausse solo : on remplace la carte par une nouvelle de la pioche
+        if (mode == ModeSelection::DEFAUSSE_CENTRALE) {
+            if (partie->defausserCarteAnimalCentrale(index)) {
+                emit messageInfoChange("Carte défaussée et remplacée.");
+                annulerSelection(true);
                 emit miseAJourDemandee();
+            } else {
+                emit messageInfoChange("Impossible de défausser cette carte.");
+            }
+            return;
+        }
+
+        // Mode normal : piocher la carte pour soi (piocherCarteAnimalJoueurActif attend index 1-based)
+        if (partie->piocherCarteAnimalJoueurActif(index + 1)) {
+            emit messageInfoChange("Carte animale piochée !");
+            emit miseAJourDemandee();
+        } else {
+            if (partie->estModeSolo() && partie->aDejaDefausseCarteCentrale()) {
+                emit messageInfoChange("Impossible : vous avez déjà défaussé une carte ce tour (actions exclusives).");
             } else {
                 emit messageInfoChange("Vous ne pouvez pas piocher cette carte (limite atteinte ou déjà pioché).");
             }
@@ -214,7 +246,30 @@ void ControleurGraphique::onCarteCentraleCliquee(Harmonies::Carte* carte) {
     }
 }
 
+void ControleurGraphique::onDefausseCentraleDemandee() {
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        emit messageInfoChange("La partie est terminée. Aucune action n'est plus possible.");
+        return;
+    }
+    if (!partie->estModeSolo()) return;
+    if (partie->aDejaDefausseCarteCentrale()) {
+        emit messageInfoChange("Vous avez déjà défaussé une carte ce tour.");
+        return;
+    }
+    if (partie->aDejaPiocheCarte()) {
+        emit messageInfoChange("Impossible : vous avez déjà pioché une carte ce tour (actions exclusives).");
+        return;
+    }
+    mode = ModeSelection::DEFAUSSE_CENTRALE;
+    emit messageInfoChange("Cliquez sur une carte du plateau central pour la défausser et la remplacer.");
+    emit miseAJourDemandee();
+}
+
 void ControleurGraphique::onJetonMainClique(Harmonies::Joueur* joueur, int index) {
+    if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
+        emit messageInfoChange("La partie est terminée. Aucune action n'est plus possible.");
+        return;
+    }
     if (joueur != &partie->getJoueurActif()) {
         emit messageInfoChange("Ce n'est pas le tour de ce joueur.");
         return;
@@ -271,16 +326,8 @@ void ControleurGraphique::onTerminerTour() {
 
     try {
         if (partie->terminerTour()) {
-            emit messageInfoChange("Tour terminé.");
-            if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE && partie->getIndexJoueurActif() == 0) {
+            if (partie->verifierFinPartie() != Harmonies::RaisonFinPartie::NON_TERMINEE) {
                 partie->calculerScores();
-                QString messageFin = "Partie terminée !";
-                if (partie->verifierFinPartie() == Harmonies::RaisonFinPartie::PLUS_DE_JETONS) {
-                    messageFin += " Plus assez de jetons dans le sac";
-                } else if (partie->verifierFinPartie() == Harmonies::RaisonFinPartie::PLATEAU_REMPLI) {
-                    messageFin += " Un joueur a moins de 2 cases libres restantes sur son plateau";
-                }
-                emit messageInfoChange(messageFin);
                 emit partieTerminee();
             } else {
                 emit joueurActifChange(QString::fromStdString(partie->getJoueurActif().getNom()));

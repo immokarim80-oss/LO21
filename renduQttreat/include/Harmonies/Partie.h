@@ -22,6 +22,7 @@ class Partie {
     PlateauCentral plateauCentral;
     bool aChoisiEmplacement = false;
     bool aPiocheCarte = false;
+    bool aDefausseCarteCentrale = false;
     RaisonFinPartie raisonFinPartie = RaisonFinPartie::NON_TERMINEE;
 
 public:
@@ -60,6 +61,12 @@ public:
     bool aDejaPiocheCarte() const { return aPiocheCarte; }
     
     bool piocherCarteAnimalJoueurActif(int indexCarte);
+    bool defausserCarteAnimalCentrale(int indexCarte);
+
+    bool estModeSolo() const { return joueurs.size() == 1; }
+    bool aDejaDefausseCarteCentrale() const { return aDefausseCarteCentrale; }
+
+    int calculerScoreSoleil() const;
 };
 
 std::ostream& operator<<(std::ostream& os, const Partie& p);

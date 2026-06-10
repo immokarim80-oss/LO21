@@ -154,6 +154,6 @@ int CartePaysage::calculerPoints(const PlateauPersonnel& p) const {
     }
 
     return scoreTotal;
-
+}
 
 } // namespace Harmonies

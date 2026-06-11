@@ -239,7 +239,7 @@ int PlateauPersonnel::calculerPointsRiviere(bool getInfo) const {
 
 int PlateauPersonnel::calculerPointsRiviereFaceA(bool getLongueur) const {
 
-    static const std::vector<int> table = {0, 2, 4, 6, 8, 11, 15};// le bareme des pts
+    static const std::vector<int> table = {0, 2, 5, 8, 11, 15};// le bareme des pts
 
     std::vector<Coordonnee> cellulesBleu;// pour garder en mémoire les coordonnées des cases de jetons bleu
     for (const auto& [coord, case_] : grille) {
@@ -331,11 +331,11 @@ int PlateauPersonnel::calculerPointsRiviereFaceA(bool getLongueur) const {
     if (meilleureLongueur == 0) return 0;
 
     if (meilleureLongueur <= 6) {
-        return table[meilleureLongueur];// d'apres le tableau de bareme fait plus haut
+        return table[meilleureLongueur-1];// d'apres le tableau de bareme fait plus haut
     }
 
     // Ici ajout de 4 points par jeton au-delà de 6 car c'est la règle officielle
-    return table[6] + (meilleureLongueur - 6) * 4;
+    return table[5] + (meilleureLongueur - 6) * 4;
 }
 
 // SCORING eau face B

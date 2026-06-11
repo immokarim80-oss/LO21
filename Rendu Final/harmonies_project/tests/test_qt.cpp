@@ -983,7 +983,7 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     try{
     // test_plateau_virtuel();
-    // test_cartes();
+     test_cartes();
     // test_offsets_cubes();
     // test_offsets_cubes_esprit();
     // test_offsets_espace_joueur();
@@ -995,7 +995,7 @@ int main(int argc, char *argv[]) {
     // test_vue_table_de_jeu();
     // test_liaisons_controleur();
     // test_offsets_nouveaux_elements();
-     test_avec_hud_complet();
+    // test_avec_hud_complet();
 
     } catch (const HarmoniesException& e) {
         std::cout << e.getInfo() << "\n";

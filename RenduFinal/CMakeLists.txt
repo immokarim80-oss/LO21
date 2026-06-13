@@ -42,9 +42,7 @@ set(GAME_LIB_SOURCES
     src/ui/ControleurGraphique.cpp
     src/ui/MenuConfiguration.cpp
     src/ui/FenetrePrincipale.cpp
-    # ££££££ SAUVEGARDE ££££££
     src/Sauvegarde.cpp
-    # ££££££ SAUVEGARDE ££££££
     resources.qrc
 )
 
@@ -78,6 +76,7 @@ set(HEADERS
     include/Harmonies/ui/ControleurGraphique.h
     include/Harmonies/ui/MenuConfiguration.h
     include/Harmonies/ui/FenetrePrincipale.h
+    include/Harmonies/Sauvegarde.h
 )
 
 # 1. EXECUTABLE PRINCIPAL
